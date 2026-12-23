@@ -5,7 +5,7 @@ from PIL import Image;import segno
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SRC=os.path.dirname(R);O=R+'/docs';BASE=os.environ.get('BASE','https://simozin1989.github.io/game-preview')
 G=[dict(zip(('slug','name','kind','text','id','live','src'),g)) for g in json.load(open(R+'/tools/games.json'))];e=html.escape
 PAD={'let-go-crab','circle-maze','quicksilver-lab','doodle-tidy'}                              # no banner slot of their own: the bar gets its own strip
-SKIP={'orig.html','README.md','listing.md','android','store','tools','source','icon-512.png','icon-1024.png','admob-prod-config.js','native-ad-bundle.js.map'}
+SKIP={'release','orig.html','README.md','listing.md','android','store','tools','source','icon-512.png','icon-1024.png','admob-prod-config.js','native-ad-bundle.js.map'}
 def pics(g):
     d=f"{O}/{g['slug']}";p=f"{R}/tools/art/{g['slug']}";ic,fe=p+'-icon.png',p+'-feature.png'
     i=Image.open(ic).convert('RGB');i.resize((256,256),Image.LANCZOS).save(d+'/icon.jpg',quality=88)
