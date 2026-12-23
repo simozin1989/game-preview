@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Glitter Craft: Sand Art Puzzle</title>
+<style>
+@font-face{font-family:Sn;src:url(assets/sniglet.woff2) format('woff2');font-display:block}
+:root{--z:1;--adh:60px;--ink:#1a0b30;--gold1:#ffe48a;--gold2:#c98a10;--pink:#ff4fd8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d0d38;font-family:Sn,sans-serif;color:#fff;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#bg{position:fixed;inset:0;transition:background 1.2s}
+#ui{position:fixed;inset:0;zoom:var(--z);pointer-events:none}
+#ui *{pointer-events:auto}
+.scr{position:absolute;inset:0;display:none;pointer-events:none!important}.scr.on{display:block}
+.t{text-shadow:0 3px 0 var(--ink),0 -1px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink);white-space:nowrap}
+/* gem buttons */
+.gem{width:58px;height:58px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(var(--gold1),var(--gold2));display:flex;align-items:center;justify-content:center;border:0;padding:0;cursor:pointer;transition:transform .12s}
+.gem:active{transform:scale(.9)}
+.gem b{width:47px;height:47px;clip-path:inherit;background:radial-gradient(circle at 35% 30%,#d58bff,#6a22c9 60%,#3a0f7a);display:flex;align-items:center;justify-content:center}
+.gem.pk b{background:radial-gradient(circle at 35% 30%,#ffb0ee,#e02fb8 60%,#7a0f62)}
+.gem.cy b{background:radial-gradient(circle at 35% 30%,#b8f6ff,#1fb6e0 60%,#0b4f78)}
+.gem.gd b{background:radial-gradient(circle at 35% 30%,#fff2b0,#f0a81c 60%,#8a5206)}
+.gem svg{width:28px;height:28px}
+.rib{position:relative;display:inline-block;padding:8px 30px 10px;background:linear-gradient(#ff8fe6,#d636b4);color:#fff;font-size:26px;border:3px solid #5a0f52;border-radius:9px;box-shadow:0 4px 0 #5a0f52;white-space:nowrap}
+.rib:before,.rib:after{content:"";position:absolute;top:9px;width:22px;height:100%;background:#a8218c;border:3px solid #5a0f52;z-index:-1}
+.rib:before{left:-17px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}.rib:after{right:-17px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+.rib.cy{background:linear-gradient(#8ff0ff,#1fa6d6);border-color:#0b3a52;box-shadow:0 4px 0 #0b3a52}.rib.cy:before,.rib.cy:after{background:#137aa0;border-color:#0b3a52}
+.pill{display:flex;align-items:center;gap:6px;background:#1d0b38;border:3px solid #f5c242;border-radius:24px;padding:3px 5px 3px 8px;color:#fff;font-size:21px;cursor:pointer}
+.pill i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#3fd16a;border:2px solid #0d4a22;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.btn{border:3px solid var(--ink);border-radius:20px;padding:12px 26px 14px;font:inherit;font-size:26px;color:#fff;cursor:pointer;position:relative;box-shadow:0 6px 0 var(--ink);transition:transform .1s,box-shadow .1s;white-space:nowrap;overflow:hidden}
+.btn:after{content:"";position:absolute;left:10%;right:10%;top:5px;height:30%;border-radius:12px;background:rgba(255,255,255,.35)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.btn.pk{background:linear-gradient(#ff8fe6,#d636b4)}.btn.gd{background:linear-gradient(#ffe48a,#e59c12);color:#5a3a06}.btn.gr{background:linear-gradient(#6af08f,#22a64a)}.btn.cy{background:linear-gradient(#8ff0ff,#1fa6d6)}
+.btn.adoff,.btn:disabled{filter:grayscale(1) brightness(.8);pointer-events:none}
+.btn small{font-size:15px;display:block;margin-top:-2px}
+/* splash */
+#splash{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 40%,#5a2a9a,#160628);transition:opacity .5s}
+#splash.on{display:flex}#splash.out{opacity:0}
+.word{font-size:64px;line-height:.95;text-align:center;letter-spacing:1px}
+.word span{display:inline-block;background-image:linear-gradient(#fff 10%,#ffb8f0 45%,#ff4fd8 55%,#b02a9a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #3a0a40;filter:drop-shadow(0 5px 0 #3a0a40);animation:wob 2.4s ease-in-out infinite}
+.word .w2 span{background-image:linear-gradient(#fff 10%,#b8f6ff 45%,#3fe0ff 55%,#137aa0);-webkit-text-stroke:2px #0b2a40;filter:drop-shadow(0 5px 0 #0b2a40)}
+@keyframes wob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.sub{margin-top:14px;font-size:20px;color:#ffd96a;letter-spacing:3px}
+.copy{position:absolute;bottom:26px;font-size:15px;opacity:.75}
+.load{margin-top:40px;width:180px;height:16px;border-radius:9px;background:#2b1650;border:3px solid #f5c242;overflow:hidden}
+.load b{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#ff4fd8 0 10px,#ff8fe6 10px 20px);animation:ld 1.8s ease forwards}@keyframes ld{to{width:100%}}
+/* home */
+#home .hw{position:absolute;top:13vh;left:0;right:0;text-align:center}
+#home .hw .word{font-size:58px}
+#home .mid{position:absolute;left:0;right:0;bottom:calc(150px + 4vh);display:flex;flex-direction:column;align-items:center;gap:16px}
+#playBtn{font-size:38px;padding:16px 56px 20px;border-radius:26px}
+#playBtn small{font-size:18px}
+.rail{position:absolute;left:0;right:0;bottom:calc(40px + 3vh);display:flex;justify-content:center;gap:22px}
+.rail div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;color:#ffd96a;position:relative}
+.dot{position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#ff3f5a;border:2px solid #fff;display:none}.dot.on{display:block}
+.homepic{width:250px;height:250px;margin:auto;border-radius:26px;background:linear-gradient(var(--gold1),var(--gold2));padding:7px;box-shadow:0 10px 0 #6b4306,0 18px 30px rgba(0,0,0,.4)}
+.homepic canvas{width:100%;height:100%;border-radius:20px;background:#1c0f33;display:block}
+.homecap{text-align:center;margin-top:16px;color:#ffd96a;font-size:17px}
+/* hud */
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between}
+#tip{position:absolute;top:76px;left:0;right:0;text-align:center;font-size:17px;color:#ffd96a;transition:opacity .4s}
+.bst{position:absolute;bottom:calc(var(--adh) + 30px);left:0;right:0;display:flex;justify-content:center;gap:16px}
+.tile{position:relative;width:70px;height:70px;border-radius:19px;background:linear-gradient(var(--gold1),var(--gold2));padding:5px;box-shadow:0 6px 0 #6b4306,0 10px 16px rgba(0,0,0,.4);cursor:pointer;transition:transform .1s}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #6b4306}
+.tile.act{animation:pulse .7s infinite}@keyframes pulse{50%{transform:scale(1.1)}}
+.tile>div{width:100%;height:100%;border-radius:14px;background:radial-gradient(circle at 40% 25%,#7a3ad6,#2a0d55 75%);display:flex;align-items:center;justify-content:center;position:relative}
+.tile>div:after{content:"";position:absolute;inset:5px;border:2px dashed rgba(255,214,120,.55);border-radius:10px}
+.tile u{position:absolute;right:-8px;top:-8px;min-width:28px;height:28px;border-radius:14px;background:#ff3fb8;border:3px solid #fff;color:#fff;font-size:16px;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.tile u.plus{background:#3fd16a}
+.tile span{position:absolute;bottom:-23px;font-size:13px!important;left:50%;transform:translateX(-50%);color:#ffd96a;font-size:14px;white-space:nowrap;text-shadow:0 2px 0 #1a0b30}
+.banner{position:fixed;left:0;right:0;bottom:0;height:56px;background:repeating-linear-gradient(45deg,#2a1550 0 12px,#24113f 12px 24px);border-top:2px solid #4a2a80;display:none;align-items:center;justify-content:center;font-size:14px;color:#a98be0;z-index:5}
+.banner.on{display:flex}
+html.native .banner{display:none!important}
+#privRow{display:none!important}html.privacy #privRow{display:flex!important}
+/* popups */
+.ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(14,4,30,.72);backdrop-filter:blur(4px)}
+.ov.on{display:flex}
+.card{position:relative;width:min(340px,88vw);border-radius:28px;background:linear-gradient(var(--gold1),var(--gold2));padding:7px;box-shadow:0 10px 0 #6b4306,0 20px 40px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.card>.in{border-radius:22px;background:radial-gradient(circle at 50% 0%,#6a2fc0,#2a0d55 70%);padding:44px 20px 22px;text-align:center;position:relative}
+.card>.in:after{content:"";position:absolute;inset:6px;border:2px dashed rgba(255,214,120,.45);border-radius:17px;pointer-events:none}
+.card .rib{position:absolute;top:-24px;left:50%;transform:translateX(-50%);z-index:2}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.x{position:absolute;right:-10px;top:-10px;width:44px;height:44px;border-radius:50%;background:linear-gradient(#ff7a8a,#e0283f);border:3px solid #fff;color:#fff;font:inherit;font-size:24px;line-height:1;z-index:3;box-shadow:0 4px 0 #7a0f1f;cursor:pointer}
+.txt{font-size:18px;line-height:1.35;color:#f3e6ff;margin:6px 0 16px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sw{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.25);border-radius:16px;padding:9px 12px;margin:8px 0;font-size:19px}
+.sw i{width:58px;height:32px;border-radius:16px;background:#5a4a70;position:relative;transition:.2s}.sw i:after{content:"OFF";position:absolute;left:4px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;color:#5a4a70;font-size:9px;display:flex;align-items:center;justify-content:center;font-style:normal;transition:.2s}
+.sw.on i{background:#3fd16a}.sw.on i:after{content:"ON";left:28px;color:#22a64a}
+#winStars{display:flex;justify-content:center;gap:4px;margin:4px 0 6px}#winStars svg{width:62px;height:62px;transform:scale(0);transition:transform .4s cubic-bezier(.3,1.8,.5,1)}#winStars svg.on{transform:scale(1)}#winStars svg:nth-child(2){margin-top:-16px;width:74px;height:74px}
+#winPic{width:150px;height:150px;border-radius:16px;background:#1c0f33;border:4px solid #f5c242;margin:4px auto 8px;display:block}
+.gems{display:inline-flex;align-items:center;gap:6px;font-size:28px;color:#fff;margin-bottom:14px}
+#days{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+#days div{border-radius:12px;background:rgba(0,0,0,.3);padding:6px 2px;font-size:13px;border:2px solid transparent}#days div b{display:block;font-size:17px;color:#ffd96a}
+#days div.got{opacity:.45}#days div.now{border-color:#3fe0ff;background:rgba(63,224,255,.2)}
+#days div:last-child{grid-column:span 4}
+#albumGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:52vh;overflow:auto;padding:2px}
+#albumGrid canvas{width:100%;aspect-ratio:1;border-radius:10px;background:#1c0f33;border:3px solid #f5c242}
+#albumGrid .lk{aspect-ratio:1;border-radius:10px;background:rgba(0,0,0,.3);border:3px dashed rgba(255,214,120,.4);display:flex;align-items:center;justify-content:center;font-size:24px;opacity:.6}
+.game{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border-radius:14px;padding:8px;margin:7px 0;text-align:left}
+.game .ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;border:2px solid #fff}
+.game b{font-size:15px;display:block}.game span{font-size:12px;opacity:.8}.game .btn{font-size:16px;padding:6px 12px 8px;margin-left:auto;border-radius:12px}
+#stars{display:flex;justify-content:center;gap:4px;margin:6px 0 10px}#stars div{width:50px;cursor:pointer}
+#howCv{width:280px;height:200px;border-radius:14px;background:#1c0f33;display:block;margin:0 auto 10px}
+#call{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:52px;z-index:15;pointer-events:none;opacity:0;color:#fff}
+#call.go{animation:call 1.1s ease-out}@keyframes call{0%{opacity:0;transform:scale(.4) rotate(-6deg)}20%{opacity:1;transform:scale(1.15) rotate(2deg)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05) translateY(-30px)}}
+#toast{position:fixed;left:50%;bottom:calc(var(--adh) + 150px);transform:translateX(-50%) translateY(20px);background:#1d0b38;border:3px solid #f5c242;border-radius:18px;padding:10px 18px;font-size:17px;z-index:30;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:14;box-shadow:inset 0 0 80px 30px rgba(255,180,255,0);transition:box-shadow .3s}#flash.on{box-shadow:inset 0 0 80px 30px rgba(255,180,255,.7)}
+.adv{position:fixed;inset:0;z-index:60;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;font-size:22px;gap:14px}.adv.on{display:flex}
+.adv button{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:0;font-size:22px;display:grid;place-items:center}
+#finger{position:fixed;width:56px;height:56px;z-index:12;pointer-events:none;display:none;font-size:48px;transition:left .9s ease-in-out,top .9s ease-in-out}
+</style></head><body>
+<div id="bg"></div><canvas id="c"></canvas>
+<div id="ui">
+ <div id="home" class="scr">
+  <div class="top"><button class="gem" id="gearBtn"><b><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm9 4.6v-2.2l-2.4-.6-.6-1.5 1.3-2.1-1.6-1.6-2.1 1.3-1.5-.6L13.1 3h-2.2l-.6 2.4-1.5.6-2.1-1.3-1.6 1.6 1.3 2.1-.6 1.5L3 10.9v2.2l2.4.6.6 1.5-1.3 2.1 1.6 1.6 2.1-1.3 1.5.6.6 2.4h2.2l.6-2.4 1.5-.6 2.1 1.3 1.6-1.6-1.3-2.1.6-1.5z"/></svg></b></button>
+   <div class="pill" id="gemH"><svg width="26" height="24" viewBox="0 0 26 24"><path d="M6 1h14l5 7-12 15L1 8z" fill="#5ad8ff" stroke="#fff" stroke-width="1.5"/><path d="M1 8h24M9 1l4 22M17 1l-4 22" stroke="#fff" opacity=".7"/></svg><span class="coins">0</span><i>+</i></div></div>
+  <div class="hw"><div class="word"><div><span>Glitter</span></div><div class="w2"><span>Craft</span></div></div><div class="sub">SAND ART PUZZLE</div></div>
+  <div class="mid"><div class="homepic"><canvas id="homeCv" width="360" height="360"></canvas></div>
+   <button class="btn pk" id="playBtn"><span class="t">PLAY</span><small id="nextLv">Level 1</small></button></div>
+  <div class="rail">
+   <div><button class="gem gd" id="dailyBtn"><b><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="2" fill="#ff4fd8" stroke="#fff" stroke-width="1.5"/><rect x="2" y="7" width="20" height="4" rx="1.5" fill="#ff8fe6" stroke="#fff" stroke-width="1.5"/><path d="M12 7v14" stroke="#ffe14d" stroke-width="3"/><path d="M12 7c-3-5-7-3-5 0M12 7c3-5 7-3 5 0" fill="none" stroke="#ffe14d" stroke-width="2"/></svg></b></button><span class="dot" id="dailyDot"></span>Daily</div>
+   <div><button class="gem pk" id="albumBtn"><b><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="#fff"/><rect x="6" y="5" width="12" height="9" rx="1" fill="#3fe0ff"/><path d="M6 14l4-5 3 3 2-2 3 4z" fill="#ff4fd8"/></svg></b></button>Album</div>
+   <div><button class="gem cy" id="moreBtn"><b><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#ffe14d"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#ff8fe6"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#fff"/></svg></b></button>More Games</div>
+  </div>
+ </div>
+ <div id="game" class="scr">
+  <div class="top"><button class="gem" id="setBtn"><b><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="#fff"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#fff"/></svg></b></button>
+   <div class="rib t" id="lvTxt">LEVEL 1</div>
+   <div class="pill" id="gemG"><svg width="26" height="24" viewBox="0 0 26 24"><path d="M6 1h14l5 7-12 15L1 8z" fill="#5ad8ff" stroke="#fff" stroke-width="1.5"/><path d="M1 8h24M9 1l4 22M17 1l-4 22" stroke="#fff" opacity=".7"/></svg><span class="coins">0</span><i>+</i></div></div>
+  
+  <div class="bst">
+   <div class="tile" id="bombBtn"><div><svg width="44" height="50" viewBox="0 0 46 52"><rect x="14" y="2" width="18" height="10" rx="3" fill="#f5c242" stroke="#5a3a06" stroke-width="2"/><path d="M10 14h26l-3 34H13z" fill="#ff4fd8" stroke="#5a0f52" stroke-width="2.5"/><circle cx="20" cy="26" r="2" fill="#fff"/><circle cx="27" cy="34" r="2.4" fill="#fff"/><circle cx="19" cy="40" r="1.6" fill="#fff"/><path d="M40 6l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fff"/></svg></div><u>3</u><span>Bomb</span></div>
+   <div class="tile" id="paintBtn"><div><svg width="46" height="46" viewBox="0 0 50 50"><path d="M30 6l14 14-16 10-8-8z" fill="#ffcc00" stroke="#5a3a06" stroke-width="2.5"/><path d="M20 22l8 8-4 4c-3 3-6 2-8 4-3 3-6 8-12 6 2-6 3-9 6-12 2-2 1-5 4-8z" fill="#ff2fd0" stroke="#5a0f52" stroke-width="2.5"/><circle cx="12" cy="40" r="2.2" fill="#14e2ff"/><circle cx="40" cy="38" r="3" fill="#1dff8a" stroke="#0d4a22" stroke-width="1.5"/></svg></div><u>2</u><span>Swap</span></div>
+   <div class="tile" id="tweezBtn"><div><svg width="46" height="46" viewBox="0 0 50 50"><path d="M8 44L30 6l5 3-19 36z" fill="#d9e2ff" stroke="#2a1a4a" stroke-width="2.5"/><path d="M42 44L22 8l-5 3 18 34z" fill="#b9c6f0" stroke="#2a1a4a" stroke-width="2.5"/><circle cx="25" cy="15" r="4" fill="#f5c242" stroke="#5a3a06" stroke-width="2"/></svg></div><u>2</u><span>Tweezers</span></div>
+   <div class="tile" id="shufBtn"><div><svg width="44" height="44" viewBox="0 0 48 48"><path d="M8 18c6-9 22-11 30-2l3-5 2 14-13-3 4-3c-6-6-17-5-21 3z" fill="#5ad8ff" stroke="#0b3a52" stroke-width="2.5"/><path d="M40 30c-6 9-22 11-30 2l-3 5-2-14 13 3-4 3c6 6 17 5 21-3z" fill="#ffe14d" stroke="#5a3a06" stroke-width="2.5"/></svg></div><u>2</u><span>Shuffle</span></div>
+  </div>
+ </div>
+</div>
+<div class="banner" id="banner">Ad banner</div>
+<div id="splash" class="on"><div class="word"><div><span>Glitter</span></div><div class="w2"><span>Craft</span></div></div><div class="sub">SAND ART PUZZLE</div><div class="load"><b></b></div><div class="copy">© Simozin 2026</div></div>
+
+<div class="ov" id="setP"><div class="card"><div class="in"><div class="rib t">SETTINGS</div><button class="x" data-close>×</button>
+ <div class="sw" data-k="sound"><span>Sound</span><i></i></div><div class="sw" data-k="music"><span>Music</span><i></i></div><div class="sw" data-k="vibe"><span>Vibration</span><i></i></div><div class="sw" data-k="notif"><span>Reminders</span><i></i></div>
+ <div class="row" style="margin-top:12px"><button class="btn cy" id="howBtn" style="font-size:19px">HOW TO PLAY</button></div>
+ <div class="row" id="privRow" style="margin-top:10px"><button class="btn gd" id="privBtn" style="font-size:16px">PRIVACY OPTIONS</button></div>
+ <div class="row" id="setRow" style="margin-top:12px"><button class="btn gd" id="homeBtn2" style="font-size:20px">HOME</button><button class="btn gr" id="resume" style="font-size:20px">RESUME</button></div></div></div></div>
+<div class="ov" id="winP"><div class="card"><div class="in"><div class="rib t cy" id="winT">BEAUTIFUL!</div>
+ <div id="winStars"></div><canvas id="winPic" width="300" height="300"></canvas>
+ <div class="gems t"><svg width="30" height="28" viewBox="0 0 26 24"><path d="M6 1h14l5 7-12 15L1 8z" fill="#5ad8ff" stroke="#fff" stroke-width="1.5"/></svg><span id="winCoins">+0</span></div>
+ <div class="row"><button class="btn gd" id="x2Btn" style="font-size:20px">▶ x2</button><button class="btn pk" id="nextBtn"><span class="t">NEXT</span></button></div></div></div></div>
+<div class="ov" id="boostP"><div class="card"><div class="in"><div class="rib t" id="boostT">BOOSTER</div><button class="x" data-close>×</button>
+ <div class="txt" id="boostTxt"></div><div class="row"><button class="btn gr" id="boostAd" style="font-size:19px">▶ FREE x1</button><button class="btn gd" id="boostCoin" style="font-size:19px">💎 120 · x3</button></div></div></div></div>
+<div class="ov" id="dailyP"><div class="card"><div class="in"><div class="rib t">DAILY GIFT</div><button class="x" data-close>×</button>
+ <div id="days"></div><div class="row"><button class="btn pk" id="claimBtn" style="font-size:20px">CLAIM</button><button class="btn gd" id="claim2" style="font-size:20px">▶ x2</button></div></div></div></div>
+<div class="ov" id="albumP"><div class="card"><div class="in"><div class="rib t">CRAFT ALBUM</div><button class="x" data-close>×</button><div class="txt" id="albumTxt"></div><div id="albumGrid"></div></div></div></div>
+<div class="ov" id="moreP"><div class="card"><div class="in"><div class="rib t cy">MORE GAMES</div><button class="x" data-close>×</button><div id="games"></div></div></div></div>
+<div class="ov" id="rateP"><div class="card"><div class="in"><div class="rib t">ENJOYING IT?</div><button class="x" data-close>×</button><div class="txt">Tap a star to rate Glitter Craft</div><div id="stars"></div></div></div></div>
+<div class="ov" id="howP"><div class="card"><div class="in"><div class="rib t cy">HOW TO PLAY</div><button class="x" data-close>×</button><canvas id="howCv" width="560" height="400"></canvas><div class="txt" id="howTxt"></div><div class="row"><button class="btn pk" id="howNext">NEXT</button></div></div></div></div>
+<div class="ov" id="stuckP"><div class="card"><div class="in"><div class="rib t">STUCK?</div><button class="x" data-close>×</button><div class="txt">No box can slide. Shuffle the boxes for free!</div><div class="row"><button class="btn cy" id="freeShuf">SHUFFLE</button></div></div></div></div>
+<div id="call" class="t"></div><div id="toast"></div><div id="flash"></div><div id="finger">👆</div>
+<div class="adv" id="adI"><button id="adIx">×</button>Test Ad · Interstitial</div>
+<div class="adv" id="adR"><button id="adRx">×</button>Test Ad · Rewarded<b id="adRt">3</b></div>
+<script type="module" src="game.min.js"></script>
+</body></html>

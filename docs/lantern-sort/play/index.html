@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lantern Sort: Sky Festival</title>
+<style>
+@font-face{font-family:Fredoka;src:url(assets/fredoka.woff2) format("woff2");font-weight:700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0f3a;font-family:Fredoka,"Arial Rounded MT Bold",Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+#game{position:fixed;left:0;top:0;width:100%;height:100%}
+#game canvas{display:block;width:100%;height:100%}
+.t{font-weight:700;text-shadow:0 3px 0 rgba(20,8,50,.55),0 0 2px rgba(20,8,50,.8);letter-spacing:.3px}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui>*{pointer-events:auto}
+/* HUD */
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;display:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;background:linear-gradient(#fff6e2,#f3d9a8);color:#6a3a10;border-radius:999px;padding:4px 14px 4px 4px;font-size:20px;box-shadow:0 4px 0 #b8742a,0 6px 14px rgba(0,0,0,.35)}
+.coin{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc425 45%,#c27a00);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.ibtn{width:52px;height:52px;border-radius:16px;border:0;display:grid;place-items:center;background:linear-gradient(#5cb8ff,#1f6fd6);box-shadow:0 5px 0 #0d4590,0 8px 16px rgba(0,0,0,.35);cursor:pointer;transition:transform .08s}
+.ibtn:active,.btn:active,.boost:active{transform:translateY(3px) scale(.96)}
+.ibtn svg{width:30px;height:30px}
+#lvl{font-size:26px}
+#goal{margin:10px auto 0;width:max-content;max-width:92%;background:linear-gradient(rgba(255,244,220,.95),rgba(243,217,168,.95));border-radius:20px;padding:8px 14px 6px;box-shadow:0 5px 0 #8a531f,0 10px 20px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;gap:4px}
+#goalIcons{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:560px}
+.gi{width:22px;height:28px;border-radius:9px 9px 11px 11px;background:linear-gradient(90deg,#8a7a95,#b9aec4,#8a7a95);opacity:.45;position:relative}
+.gi.on{opacity:1;box-shadow:0 0 12px 2px rgba(255,190,90,.9)}
+#goalTxt{color:#6a3a10;font-size:17px}
+/* boosters */
+#boosters{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--ad,0px) + 14px);display:none;gap:16px;background:rgba(20,10,48,.55);backdrop-filter:blur(4px);border-radius:30px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.boost{position:relative;width:66px;height:66px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 4px 0 rgba(255,255,255,.35);transition:transform .08s}
+.boost svg{width:36px;height:36px}
+.badge{position:absolute;right:-6px;top:-6px;min-width:26px;height:26px;border-radius:13px;background:#ff3b5c;font-size:15px;display:grid;place-items:center;padding:0 6px;box-shadow:0 2px 0 #a0102a}
+.badge.free{background:#3cb43c;box-shadow:0 2px 0 #1f7a1f}
+/* screens */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-bottom:calc(var(--ad,0px) + 24px)}
+.screen.on{display:flex;animation:fade .3s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.dim{background:rgba(8,4,28,.72)}
+.card{width:min(560px,94vw);background:linear-gradient(#352168,#1e1244);border:4px solid #ffd23a;border-radius:34px;padding:26px 22px;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.15);display:flex;flex-direction:column;align-items:center;gap:14px;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.title{font-size:44px;color:#ffd84a;text-shadow:0 4px 0 #9a3a0a,0 0 18px rgba(255,180,60,.6)}
+.btn{border:0;border-radius:999px;padding:14px 34px;font:700 28px Fredoka,Arial;color:#fff;cursor:pointer;min-width:240px;box-shadow:0 6px 0 var(--d),0 10px 20px rgba(0,0,0,.35),inset 0 4px 0 rgba(255,255,255,.3);background:linear-gradient(var(--a),var(--b));text-shadow:0 2px 0 rgba(0,0,0,.3);transition:transform .08s}
+.green{--a:#7be05a;--b:#2fa52a;--d:#1d6e1a}.blue{--a:#5cc0ff;--b:#1f74e0;--d:#0d4590}.gold{--a:#ffd75a;--b:#f39a12;--d:#a65c00}.red{--a:#ff7a7a;--b:#e03a3a;--d:#901a1a}.purple{--a:#c08aff;--b:#7a3ae0;--d:#4a1a90}
+.btn small{display:block;font-size:15px;opacity:.9}
+/* home */
+#home{justify-content:space-between;padding-top:calc(env(safe-area-inset-top) + 14px)}
+#logo{text-align:center;margin-top:60px}
+#logo .a{font-size:68px;color:#ffe9a8;text-shadow:0 5px 0 #8a2e12,0 0 30px rgba(255,170,60,.7);line-height:1}
+#logo .b{font-size:34px;color:#fff;text-shadow:0 3px 0 #4a1d6e;margin-top:6px}
+#chapter{margin-top:12px;font-size:18px;background:rgba(255,255,255,.12);padding:6px 16px;border-radius:999px}
+#playBtn{font-size:38px;min-width:300px;padding:18px 40px;animation:bob 1.6s ease-in-out infinite}
+#nav{display:flex;gap:14px;margin-bottom:6px}
+.navb{width:84px;height:84px;border-radius:24px;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 13px Fredoka;color:#fff;background:linear-gradient(#4a2f90,#2a1a5e);box-shadow:0 5px 0 #1a0f3a,0 8px 18px rgba(0,0,0,.4);position:relative}
+.navb svg{width:38px;height:38px}
+.dot{position:absolute;top:6px;right:8px;width:14px;height:14px;border-radius:50%;background:#ff3b5c;display:none;box-shadow:0 0 8px #ff3b5c}
+#chestBar{width:min(420px,86vw);background:rgba(0,0,0,.35);border-radius:999px;height:26px;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.25)}
+#chestFill{height:100%;background:linear-gradient(#ffe36a,#f0a020);width:0;transition:width .5s}
+#chestTxt{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}
+/* lists */
+.list{width:100%;display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto}
+.item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:18px;padding:10px 12px}
+.item .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:linear-gradient(#ffd75a,#f39a12);flex:none}
+.item .nm{flex:1;font-size:18px}
+.item .pb{height:10px;border-radius:5px;background:rgba(0,0,0,.4);margin-top:6px;overflow:hidden}.item .pb i{display:block;height:100%;background:linear-gradient(90deg,#7be05a,#2fa52a)}
+.mini{border:0;border-radius:14px;padding:8px 14px;font:700 16px Fredoka;color:#fff;cursor:pointer;background:linear-gradient(#7be05a,#2fa52a);box-shadow:0 4px 0 #1d6e1a}
+.mini:disabled{filter:grayscale(1);opacity:.6}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.day{border-radius:18px;padding:10px 4px;text-align:center;background:rgba(255,255,255,.08);font-size:15px;border:3px solid transparent}
+.day b{display:block;font-size:22px;color:#ffd84a}
+.day.today{border-color:#ffd23a;background:rgba(255,210,58,.18)}.day.got{opacity:.45}
+.day.big{grid-column:span 2}
+.tg{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:24px;padding:6px 4px}
+.sw{width:76px;height:40px;border-radius:20px;background:#6a6a7a;position:relative;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:#3cb43c}.sw.on::after{left:40px}
+.stars{display:flex;gap:10px}.star{width:64px;height:64px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.3));transform:scale(0)}
+.star.in{animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:26px;color:#fff4c0;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s;width:90%}
+#banner{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:64px;pointer-events:none;opacity:0}
+#banner.go{animation:bn 1.6s ease forwards}
+@keyframes bn{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.08)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#2a1f5e,#0b0f3a);font-size:32px;z-index:99}
+
+/* polish */
+#game::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(6,2,20,.55) 100%)}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.card{position:relative;background:radial-gradient(120% 80% at 50% 0%,#4a2f8a 0%,#2a1960 45%,#160c38 100%);border:3px solid transparent;background-clip:padding-box}
+.card::before{content:"";position:absolute;inset:-3px;border-radius:36px;padding:3px;background:linear-gradient(160deg,#fff3b0,#ffb52e 30%,#a85a10 60%,#ffd86a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.card::after{content:"";position:absolute;inset:0;border-radius:32px;background:radial-gradient(60% 40% at 50% 0%,rgba(255,220,150,.18),transparent);pointer-events:none}
+.title{text-shadow:none!important;background:linear-gradient(#ffffff,#fff0a8 40%,#ffc23a 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #a8420e) drop-shadow(0 0 12px rgba(255,190,80,.5))}
+.chip{border:2px solid rgba(255,255,255,.6)}
+#goal{border:2px solid rgba(255,255,255,.7)}
+.flycoin{position:fixed;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc425 45%,#c27a00);z-index:50;pointer-events:none;box-shadow:0 0 10px rgba(255,200,60,.8)}
+.navb{transition:transform .1s}.navb:active{transform:scale(.92)}
+#logo .a{text-shadow:none!important;background:linear-gradient(#ffffff,#fff0a8 40%,#ffc23a 75%,#ff9a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #a8420e) drop-shadow(0 0 16px rgba(255,190,80,.55))}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="loading" class="t">Lantern Sort</div>
+<div id="game"></div>
+<div id="ui">
+  <div id="hud">
+    <div class="row">
+      <button class="ibtn" id="pauseBtn"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+      <div id="lvl" class="t">Level 1</div>
+      <div class="chip"><div class="coin"></div><span id="coins" class="t" style="color:#6a3a10;text-shadow:none">0</span></div>
+    </div>
+    <div id="goal"><div id="goalIcons"></div><div id="goalTxt">0/0</div></div>
+  </div>
+  <div id="boosters">
+    <button class="boost" data-b="hint" style="background:linear-gradient(#ffd75a,#f39a12)"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zm-3 17h6v1.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20.5z"/></svg><span class="badge"></span></button>
+    <button class="boost" data-b="undo" style="background:linear-gradient(#5cc0ff,#1f74e0)"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M9 7H15a5 5 0 0 1 0 10H8"/><path fill="#fff" d="M4 7l6-5v10z"/></svg><span class="badge"></span></button>
+    <button class="boost" data-b="rope" style="background:linear-gradient(#7be05a,#2fa52a)"><svg viewBox="0 0 24 24"><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M7 2v20M14 12h8M18 8v8"/></svg><span class="badge"></span></button>
+    <button class="boost" data-b="shuffle" style="background:linear-gradient(#c08aff,#7a3ae0)"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M3 7h4c4 0 6 10 10 10h3M3 17h4c1.6 0 2.8-1.6 3.8-3.4M13.2 9.4C14.2 7.6 15.4 7 17 7h3"/><path fill="#fff" d="M20 4l3 3-3 3zM20 14l3 3-3 3z"/></svg><span class="badge"></span></button>
+  </div>
+  <div id="toast" class="t"></div>
+  <div id="banner" class="t"></div>
+
+  <div id="home" class="screen">
+    <div class="row" style="width:100%">
+      <button class="ibtn" data-open="settings"><svg viewBox="0 0 24 24" fill="#fff"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
+      <div class="chip"><div class="coin"></div><span id="coinsH" class="t" style="color:#6a3a10;text-shadow:none">0</span></div>
+    </div>
+    <div id="logo"><div class="a t">Lantern Sort</div><div class="b t">Sky Festival</div><div id="chapter" class="t">Chapter 1 · Lantern Town</div></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:18px">
+      <div id="chestBar"><div id="chestFill"></div><div id="chestTxt" class="t">Chest 0/5</div></div>
+      <button id="playBtn" class="btn green">Level 1</button>
+      <div id="nav">
+        <button class="navb" data-open="daily"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2" fill="#ff5a6a"/><rect x="2" y="6" width="20" height="5" rx="1.5" fill="#ff8a96"/><rect x="11" y="6" width="2.5" height="15" fill="#ffd23a"/><path d="M12 6C9 1 5 3 7 6M12.5 6c3-5 7-3 5 0" stroke="#ffd23a" stroke-width="2" fill="none"/></svg>Daily<span class="dot" id="dailyDot"></span></button>
+        <button class="navb" data-open="ach"><svg viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffc425"/><path d="M7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5" stroke="#ffc425" stroke-width="2" fill="none"/><rect x="10" y="13" width="4" height="4" fill="#e89a12"/><rect x="7" y="17" width="10" height="4" rx="1" fill="#ffc425"/></svg>Awards<span class="dot" id="achDot"></span></button>
+        <button class="navb" data-open="festivals"><svg viewBox="0 0 24 24"><path d="M12 3c4 0 6 3 6 7.5S16 18 12 18s-6-3-6-7.5S8 3 12 3z" fill="#ff5a3a"/><rect x="9" y="1.5" width="6" height="2.5" rx="1" fill="#ffd23a"/><rect x="9.5" y="17.5" width="5" height="2" rx="1" fill="#ffd23a"/><path d="M12 19.5v3" stroke="#ffd23a" stroke-width="1.6"/></svg>Festivals</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings" class="screen dim"><div class="card">
+    <div class="title">Settings</div>
+    <div class="tg">Sound<div class="sw" data-k="sound"></div></div>
+    <div class="tg">Music<div class="sw" data-k="music"></div></div>
+    <div class="tg">Vibration<div class="sw" data-k="vibe"></div></div>
+    <button class="btn blue" data-close>OK</button>
+  </div></div>
+
+  <div id="ach" class="screen dim"><div class="card"><div class="title">Awards</div><div class="list" id="achList"></div><button class="btn blue" data-close>Close</button></div></div>
+  <div id="daily" class="screen dim"><div class="card"><div class="title">Daily Gift</div><div class="days" id="days"></div><button class="btn green" id="claimDaily">Claim</button><button class="btn blue" data-close style="min-width:160px;padding:10px 20px;font-size:22px">Later</button></div></div>
+  <div id="festivals" class="screen dim"><div class="card"><div class="title">Festivals</div><div class="list" id="festList"></div><button class="btn blue" data-close>Close</button></div></div>
+
+  <div id="pause" class="screen dim"><div class="card"><div class="title">Paused</div>
+    <button class="btn green" id="resumeBtn">Resume</button><button class="btn blue" id="restartBtn">Restart</button><button class="btn purple" id="quitBtn">Home</button></div></div>
+
+  <div id="win" class="screen dim"><div class="card" style="border-color:#ffd84a">
+    <div class="title" style="font-size:64px">PERFECT!</div>
+    <div class="stars"><svg class="star" viewBox="0 0 24 24"><path fill="#ffcc22" stroke="#c27a00" stroke-width="1" d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z"/></svg><svg class="star" viewBox="0 0 24 24"><path fill="#ffcc22" stroke="#c27a00" stroke-width="1" d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z"/></svg><svg class="star" viewBox="0 0 24 24"><path fill="#ffcc22" stroke="#c27a00" stroke-width="1" d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z"/></svg></div>
+    <div class="t" style="font-size:30px;display:flex;align-items:center;gap:10px"><div class="coin"></div><span id="winCoins">+50</span></div>
+    <button class="btn blue" id="nextBtn">Next Level</button>
+    <button class="btn gold" id="x2Btn">▶ x2 Coins</button>
+  </div></div>
+
+  <div id="fail" class="screen dim"><div class="card" style="border-color:#c08aff">
+    <div class="title" style="color:#d8b8ff;text-shadow:0 4px 0 #4a1a90">No moves left</div>
+    <button class="btn green" id="ropeAdBtn">▶ Extra Rope<small>watch an ad</small></button>
+    <button class="btn blue" id="undoFailBtn">Undo 3 moves</button>
+    <button class="btn red" id="retryBtn">Retry</button>
+  </div></div>
+
+  <div id="chest" class="screen dim"><div class="card"><div class="title">Treasure Chest!</div><div id="chestItems" class="t" style="font-size:26px;text-align:center;line-height:1.6"></div><button class="btn green" data-close>Collect</button></div></div>
+  <div id="newmech" class="screen dim"><div class="card"><div class="title" id="nmTitle">New!</div><div id="nmBody" style="font-size:22px;text-align:center;line-height:1.4"></div><button class="btn green" data-close>Got it</button></div></div>
+</div>
+<script src="common.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

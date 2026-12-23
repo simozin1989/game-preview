@@ -1,0 +1,21 @@
+[
+["jam-tastic-frog","Jam-Tastic Frog","Knock Down Puzzle","Yank one jar with a sticky frog tongue and bring the whole tower down.","com.simozin.jamtasticfrog.knockdown",0,"simozin-games/games/jam-tastic-frog/www"],
+["quicksilver-lab","Quicksilver Lab","Squishy Merge","Drop squishy liquid metal, merge it and fill your collection.","com.simozin.quicksilver.mergepuzzle",1,"simozin-games/games/quicksilver-lab/www"],
+["snow-shaver","Snow Shaver","Slicing Puzzle","Slice the ice, drop it in the shaver and make snow cones.","com.simozin.snowshaver.slicingpuzzle",1,"simozin-games/games/snow-shaver/www"],
+["doodle-tidy","Doodle Tidy","Find and Sort Items","A messy doodle room. Find every item and sort it into its box.","com.simozin.doodletidy.findsort",1,"simozin-games/games/doodle-tidy/www"],
+["lantern-sort","Lantern Sort","Color Puzzle","Sort glowing paper lanterns and let them fly into the festival sky.","com.simozin.lanternsort.colorpuzzle",1,"ext/lantern-sort/www"],
+["neon-unplug","Neon Unplug","3D Arrow Puzzle","Turn the neon cube and slide every glowing arrow out.","com.neonunplug.arrows3d.puzzle",1,"ext/neon-unplug-3d-arrow-puzzle/www"],
+["oud-strings","Oud Strings","Untangle Puzzle","Stretch the strings, match the colors and untangle the pegs.","com.simozin.oudstrings.untanglepuzzle",1,"simozin-games/games/oud-strings/www"],
+["circle-maze","Circle Ball Maze 3D","Labyrinth","Tilt the round labyrinth and roll the ball to the center.","com.circularmaze.labyrinth.puzzle",1,"ext/circular-labyrinth-source/www"],
+["cider-catch","Cider Catch","Pour and Fill Glass","Catch the pour, fill the glass and don't spill a drop.","com.simozin.cidercatch.pourgame",0,"simozin-games/games/cider-catch/www"],
+["achoo-cake","Achoo! Dragon Cakes","Birthday Dragon Puzzle","A dragon with a cold sneezes fire. Light every candle.","com.simozin.achoocake.dragonpuzzle",0,"simozin-games/games/achoo-cake"],
+["apple-boing","Apple Boing","Bouncy Physics","Drop the apple, bounce it just right and feed the pig.","com.simozin.appleboing.bouncepuzzle",0,"simozin-games/games/apple-boing"],
+["aquarium-cat","Aquarium Cat","Drink the Ocean","A thirsty cat, a big aquarium and a very long straw.","com.simozin.aquariumcat.drinkocean",0,"simozin-games/games/aquarium-cat/www"],
+["big-mochi","Big Mochi","Stretch Puzzle","Stretch the soft mochi and fill the whole box.","",0,"simozin-games/games/big-mochi"],
+["cloud-safari","Cloud Safari","Tangram Puzzle","Build fluffy cloud animals from soft cotton pieces.","com.simozin.cloudsafari.tangrampuzzle",0,"simozin-games/games/cloud-safari/www"],
+["glitter-craft","Glitter Craft","Sand Art Puzzle","Slide the boxes under the glitter and finish the picture.","com.simozin.glittercraft.sandartpuzzle",0,"simozin-games/games/glitter-craft/www"],
+["hush-mouse","Hush Mouse","Sneaky Logic Puzzle","Shh! Sneak across the quilt without waking anyone.","com.simozin.hushmouse.quietpuzzle",0,"simozin-games/games/hush-mouse"],
+["let-go-crab","Let Go, Crab","Block Jam Puzzle","This crab holds on to everything. Make him let go.","",0,"simozin-games/games/let-go-crab"],
+["mochi-hop","Mochi Hop","Cozy Wobble Puzzle","Tap to hop the wobbly mochi all the way home.","com.simozin.mochihop.wobblepuzzle",0,"simozin-games/games/mochi-hop"],
+["stick-strips","Stick Strips","Picture Puzzle","Match the comic halves and fix the stickman stories.","com.simozin.stickstrips.picturepuzzle",0,"simozin-games/games/stick-strips/www"]
+]

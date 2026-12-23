@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://simozin1989.github.io/game-preview/sitemap.xml

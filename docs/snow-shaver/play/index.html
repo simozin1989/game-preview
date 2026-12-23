@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Snow Shaver</title>
+<meta name="claude:search" content="Snow Shaver is a mobile slicing puzzle game. Swipe to slice frozen fruit, ice cubes and popsicle-stick shelves so gravity drops the pieces into a cute shaved-ice machine before you run out of slices. Bright summer snack-stall look with striped awnings, glossy popsicle buttons and a snow cone flavor collection.">
+<style>
+@font-face{font-family:Lucky;src:url(assets/lucky.woff2) format('woff2');font-display:block}
+@font-face{font-family:Rubik;src:url(assets/rubik.woff2) format('woff2');font-weight:800;font-display:block}
+:root{--ink:#4a0d2e;--cherry:#ff3b5c;--cherry2:#d81b45;--ice:#4cc9f0;--ice2:#1f8fd6;--lemon:#ffd23f;--lemon2:#f2a100;--mint:#34d9a6;--mint2:#13a57a;--cream:#fff8ec;--z:1;--ad:0px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#9be7ff;font-family:Rubik,system-ui,sans-serif;font-weight:800;color:var(--ink);touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none;pointer-events:none}
+.scr.on{display:block}
+.scr>*{pointer-events:auto}
+.ui{position:absolute;inset:0;zoom:var(--z);pointer-events:none}
+.ui>*{pointer-events:auto}
+.t{font-family:Lucky,Rubik;letter-spacing:1px;color:#fff;-webkit-text-stroke:calc(5px) var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);white-space:nowrap}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+/* ---------- gumdrop icon buttons ---------- */
+.gum{position:relative;width:60px;height:58px;border-radius:50% 50% 44% 44%/58% 58% 42% 42%;border:3px solid var(--ink);background:radial-gradient(circle at 34% 28%,#fff9 0 9px,transparent 10px),radial-gradient(circle at 50% 30%,var(--c1,#7fe0ff),var(--c2,var(--ice2)));box-shadow:0 5px 0 var(--ink),inset 0 -6px 0 #0002;display:grid;place-items:center;transition:transform .08s}
+.gum::after{content:'';position:absolute;inset:4px 8px auto;height:40%;border-radius:50%;background:radial-gradient(#fff 1.2px,transparent 1.6px) 0 0/9px 8px;opacity:.55;pointer-events:none}
+.gum:active,.pop:active,.btn:active{transform:translateY(4px) scaleY(.94)}
+.gum svg{width:32px;height:32px;filter:drop-shadow(0 2px 0 var(--ink))}
+.gum .lb{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-family:Lucky;font-size:14px;color:#fff;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.gum .dot{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--cherry);border:3px solid var(--ink);display:none}
+.gum .dot.on{display:block}
+.g-red{--c1:#ff8aa0;--c2:var(--cherry2)}.g-yel{--c1:#fff09a;--c2:var(--lemon2)}.g-min{--c1:#9bffd8;--c2:var(--mint2)}.g-ice{--c1:#a6ecff;--c2:var(--ice2)}.g-pur{--c1:#e1b3ff;--c2:#8a3fd6}
+/* ---------- popsicle PLAY ---------- */
+.pop{position:relative;width:236px;height:96px;border-radius:48px 48px 34px 34px;border:4px solid var(--ink);background:linear-gradient(90deg,#0000 0 30%,#fff3 30% 38%,#0000 38%),linear-gradient(180deg,#ff7d93,var(--cherry) 45%,var(--cherry2));box-shadow:0 7px 0 var(--ink),inset 0 -10px 0 #0002,inset 0 8px 0 #fff5;display:grid;place-items:center;transition:transform .08s;margin-bottom:40px}
+.pop::before{content:'';position:absolute;left:18px;top:10px;width:46px;height:22px;border-radius:50%;background:#fff8;transform:rotate(-14deg)}
+.pop::after{content:'';position:absolute;bottom:-46px;left:50%;width:34px;height:44px;margin-left:-17px;border:4px solid var(--ink);border-top:0;border-radius:0 0 16px 16px;background:linear-gradient(90deg,#f6d6a0,#e8b874);z-index:-1}
+.pop .t{font-size:46px;-webkit-text-stroke:6px var(--ink)}
+.pop small{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:var(--lemon);border:3px solid var(--ink);border-radius:14px;padding:2px 12px;font-size:15px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}
+.pop.bite{animation:bite .45s forwards}
+@keyframes bite{40%{clip-path:circle(140% at 85% 0%)}100%{clip-path:circle(0% at 85% 0%);transform:scale(1.1)}}
+/* ---------- pills / chips ---------- */
+.pill{display:flex;align-items:center;gap:6px;height:42px;padding:0 14px 0 6px;border-radius:21px;background:var(--cream);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:20px;white-space:nowrap}
+.pill svg{width:30px;height:30px}
+.pill .plus{width:24px;height:24px;border-radius:50%;background:var(--mint);border:2.5px solid var(--ink);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;margin-left:4px;-webkit-text-stroke:0}
+/* ---------- jelly buttons ---------- */
+.btn{position:relative;height:60px;min-width:150px;padding:0 22px;border-radius:30px;border:4px solid var(--ink);background:linear-gradient(180deg,var(--b1,#7dffd0),var(--b2,var(--mint2)));box-shadow:0 6px 0 var(--ink),inset 0 -7px 0 #0002;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s}
+.btn::before{content:'';position:absolute;left:14px;right:40%;top:6px;height:11px;border-radius:8px;background:#fff7}
+.btn .t{font-size:26px;-webkit-text-stroke:5px var(--ink);text-shadow:0 3px 0 var(--ink)}
+.btn svg{width:28px;height:28px}
+.b-ice{--b1:#8ee9ff;--b2:var(--ice2)}.b-yel{--b1:#fff29c;--b2:var(--lemon2)}.b-red{--b1:#ff93a6;--b2:var(--cherry2)}
+.btn.sm{height:50px;min-width:0;padding:0 16px}.btn.sm .t{font-size:21px}
+/* ---------- popups: paper cup + striped awning ---------- */
+.ov{position:fixed;inset:0;background:#2a0a1d88;display:none;align-items:center;justify-content:center;z-index:30;pointer-events:auto}
+.ov.on{display:flex}
+.ov .box{zoom:var(--z);position:relative;width:330px;max-width:92vw;background:var(--cream);border:4px solid var(--ink);border-radius:26px 26px 30px 30px;box-shadow:0 8px 0 var(--ink);padding:78px 18px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:popin .35s cubic-bezier(.2,1.6,.4,1)}
+.ov .box::after{content:'';position:absolute;inset:auto 22px 10px;height:16px;border-radius:0 0 18px 18px;background:repeating-linear-gradient(90deg,#0000 0 18px,#ff3b5c18 18px 36px);pointer-events:none}
+@keyframes popin{0%{transform:scale(.5) translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+.awn{position:absolute;left:-4px;right:-4px;top:-4px;height:70px;border:4px solid var(--ink);border-radius:26px 26px 0 0;background:repeating-linear-gradient(90deg,var(--cherry) 0 30px,#fff 30px 60px);display:grid;place-items:center;-webkit-mask:radial-gradient(16px at 15px 100%,#0000 98%,#000) -15px 0/30px 100%;mask:radial-gradient(16px at 15px 100%,#0000 98%,#000) -15px 0/30px 100%;box-shadow:inset 0 -6px 0 #0002}
+.awn .t{font-size:34px;margin-top:-6px}
+.awn-t{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:34px;pointer-events:none}
+.x{position:absolute;top:-14px;right:-14px;width:46px;height:46px;border-radius:50%;border:3.5px solid var(--ink);background:radial-gradient(circle at 35% 30%,#ff9fb0,var(--cherry2));box-shadow:0 4px 0 var(--ink);color:#fff;font-family:Lucky;font-size:24px;display:grid;place-items:center;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;z-index:3}
+.row{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 #4a0d2e33}
+.row .nm{flex:1;font-size:18px;white-space:nowrap}
+.sw{width:76px;height:40px;border-radius:20px;border:3px solid var(--ink);background:#d8cfc6;position:relative;box-shadow:inset 0 4px 0 #0001;transition:background .2s;font-family:Lucky;font-size:14px;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9e0d6);border:2.5px solid var(--ink);transition:left .2s}
+.sw.on{background:var(--mint)}.sw.on::after{left:39px}
+.sw span{position:absolute;top:9px;right:9px}.sw.on span{left:9px;right:auto}
+.ico{width:34px;height:34px;flex:none}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%}
+/* ---------- splash ---------- */
+#splash{background:linear-gradient(#5fd4ff,#c9f3ff 60%,#fff);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+#splash.off{opacity:0;pointer-events:none}
+.wm{display:flex;flex-direction:column;align-items:center;zoom:var(--z)}
+.wm .a,.wm .b{font-family:Lucky;line-height:.95;white-space:nowrap;paint-order:stroke fill}
+.wm .a{font-size:92px;color:#fff;-webkit-text-stroke:9px var(--ice2);text-shadow:0 7px 0 #0b5f99,0 0 30px #fff}
+.wm .b{font-size:72px;color:var(--cherry);-webkit-text-stroke:8px var(--ink);text-shadow:0 7px 0 var(--ink);margin-top:-6px}
+.wm span{display:inline-block;animation:drop .6s cubic-bezier(.2,1.7,.4,1) backwards}
+@keyframes drop{0%{transform:translateY(-120px) scale(.6);opacity:0}}
+.wm .sub{margin-top:14px;font-size:18px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:4px 14px;box-shadow:0 4px 0 var(--ink);white-space:nowrap}
+.load{margin-top:44px;width:56px;height:80px;position:relative;zoom:var(--z)}
+.load .cone{position:absolute;bottom:0;left:6px;width:44px;height:52px;background:repeating-linear-gradient(135deg,#f3c98b 0 6px,#e6ac64 6px 12px);clip-path:polygon(0 0,100% 0,50% 100%);}
+.load .scoop{position:absolute;bottom:44px;left:0;width:56px;height:38px;border-radius:50% 50% 30% 30%;background:linear-gradient(0deg,var(--cherry) var(--p,0%),#fff var(--p,0%));border:3px solid var(--ink);transition:--p .2s}
+.copy{position:absolute;bottom:22px;font-size:13px;opacity:.75;white-space:nowrap}
+.flake{position:absolute;top:-20px;color:#fff;font-size:18px;animation:fall linear infinite;opacity:.9;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+/* ---------- home ---------- */
+
+#home .top{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
+#home .ui{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(40px,9vh,90px);padding-top:56px}
+#home .wm{position:relative}
+#home .wm .a{font-size:84px;-webkit-text-stroke:9px var(--ice2);text-shadow:0 7px 0 #0b5f99}
+#home .wm .b{font-size:66px;-webkit-text-stroke:8px var(--ink);text-shadow:0 6px 0 var(--ink)}
+.bub{position:absolute;left:50%;top:33%;transform:translate(-50%,-50%);background:#fff;border:4px solid var(--ink);border-radius:22px;padding:6px 18px;box-shadow:0 5px 0 var(--ink);font-family:Lucky;font-size:26px;white-space:nowrap;animation:bob 2.4s ease-in-out infinite}
+.bub::after{content:'';position:absolute;bottom:-17px;left:50%;margin-left:-12px;border:12px solid transparent;border-top:14px solid var(--ink)}
+.bub::before{content:'';position:absolute;bottom:-10px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:10px solid #fff;z-index:2}
+@keyframes bob{50%{transform:translate(-50%,calc(-50% - 7px))}}
+#home .foot{display:flex;flex-direction:column;align-items:center;gap:clamp(44px,7vh,70px)}
+#home .icons{display:flex;gap:22px}
+/* ---------- game HUD ---------- */
+#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center}
+#movesP{font-size:24px;min-width:92px}
+#movesP.low{animation:pulse .6s infinite;background:#ffd6dd}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#lvT{font-size:24px}
+#meter{position:absolute;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:170px;height:16px;border-radius:9px;border:3px solid var(--ink);background:#fff;overflow:hidden;box-shadow:0 3px 0 var(--ink)}
+#meter i{display:block;height:100%;width:0;background:repeating-linear-gradient(135deg,#fff 0 6px,#bdf1ff 6px 12px);transition:width .3s}
+.banner{position:fixed;left:0;right:0;bottom:0;height:52px;background:#ececec;border-top:1px solid #ccc;display:flex;align-items:center;justify-content:center;font:600 13px Arial;color:#777;z-index:5}
+.banner b{background:#f5b400;color:#fff;padding:1px 6px;border-radius:3px;margin-right:8px}
+html.native .banner{display:none!important}
+#callout{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;z-index:20;font-size:54px;opacity:0;zoom:var(--z)}
+#callout.go{animation:call 1s ease-out}
+@keyframes call{0%{opacity:0;transform:scale(.3) rotate(-8deg)}20%{opacity:1;transform:scale(1.15) rotate(3deg)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:19;opacity:0;box-shadow:inset 0 0 90px 30px var(--fc,#fff)}
+#flash.go{animation:fl .6s}
+@keyframes fl{20%{opacity:1}100%{opacity:0}}
+#hand{position:fixed;z-index:18;pointer-events:none;font-size:46px;display:none;filter:drop-shadow(0 3px 0 var(--ink))}
+#toast{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:16px;font-size:16px;opacity:0;transition:opacity .3s;z-index:60;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+/* ---------- win / lose ---------- */
+.stars{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:-8px}
+.stars svg{width:62px;height:62px;transform:scale(0);transition:transform .35s cubic-bezier(.2,1.8,.4,1)}
+.stars svg:nth-child(2){width:76px;height:76px;margin-bottom:12px}
+.stars svg.on{transform:scale(1)}
+.wcone{position:relative;width:110px;height:130px}
+.wcone .c{position:absolute;bottom:0;left:22px;width:66px;height:74px;background:repeating-linear-gradient(135deg,#f6d29a 0 7px,#e4a95e 7px 14px);clip-path:polygon(0 0,100% 0,50% 100%)}
+.wcone .s{position:absolute;bottom:62px;left:6px;width:98px;height:66px;border-radius:50% 50% 22% 22%;border:4px solid var(--ink);background:radial-gradient(circle at 35% 30%,#fff 0 14px,transparent 15px),linear-gradient(180deg,#fff 0 35%,var(--syr,#ff3b5c) 70%);box-shadow:inset 0 -8px 0 #0002}
+.wcone .nm{position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);font-size:15px;white-space:nowrap;background:var(--lemon);border:3px solid var(--ink);border-radius:12px;padding:1px 10px}
+.coinrow{display:flex;align-items:center;gap:8px;font-size:30px;margin-top:20px}
+.coinrow svg{width:34px;height:34px}
+.rays{position:absolute;left:50%;top:150px;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(#fff6 0 10deg,#0000 10deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(#000 20%,#0000 70%);mask:radial-gradient(#000 20%,#0000 70%);animation:spin 12s linear infinite;pointer-events:none;z-index:-1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.adoff{filter:grayscale(1);opacity:.45;pointer-events:none}#splash:not(.on){display:none}.shake{animation:shk .5s}.beat{animation:pulse 1s infinite}#lifeH{padding-right:12px}
+@keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.big{font-size:20px;text-align:center}
+/* daily / flavors */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.day{position:relative;height:78px;border-radius:14px;border:3px solid var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;box-shadow:0 3px 0 #4a0d2e44}
+.day.today{background:var(--lemon);animation:pulse 1s infinite}
+.day.got{opacity:.5}
+.day.got::after{content:'✓';position:absolute;font-size:34px;color:var(--mint2);-webkit-text-stroke:2px var(--ink)}
+.day svg{width:30px;height:30px}
+.fl{height:86px;border-radius:14px;border:3px solid var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:10px;padding-bottom:4px;overflow:hidden;white-space:nowrap}
+.fl .mc{width:34px;height:52px;position:relative}
+.fl .mc::before{content:'';position:absolute;top:0;left:0;width:34px;height:24px;border-radius:50% 50% 25% 25%;background:var(--syr);border:2px solid var(--ink)}
+.fl .mc::after{content:'';position:absolute;bottom:0;left:7px;width:20px;height:30px;background:#e8b874;clip-path:polygon(0 0,100% 0,50% 100%)}
+.fl.lock{background:#e9e2da}.fl.lock .mc::before{background:#bdb3a8}
+.scroll{max-height:52vh;overflow:auto;width:100%;padding:2px}
+#adI,#adR{position:fixed;inset:0;background:#202124;color:#fff;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;font:600 20px Arial;gap:12px}
+#adI.on,#adR.on{display:flex}
+#adI i,#adR i{position:absolute;top:14px;left:14px;background:#f5b400;padding:3px 8px;border-radius:3px;font-size:13px;font-style:normal}
+#adIx,#adRx{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;background:#fff;color:#202124;display:grid;place-items:center;font-size:18px}
+.rs{font-size:44px;color:#ddd;-webkit-text-stroke:2px var(--ink);cursor:pointer}
+.rs.on{color:var(--lemon)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="splash" class="scr on">
+  <div class="wm"><div class="a"><span style="animation-delay:.05s">S</span><span style="animation-delay:.12s">N</span><span style="animation-delay:.19s">O</span><span style="animation-delay:.26s">W</span></div>
+  <div class="b"><span style="animation-delay:.4s">S</span><span style="animation-delay:.46s">H</span><span style="animation-delay:.52s">A</span><span style="animation-delay:.58s">V</span><span style="animation-delay:.64s">E</span><span style="animation-delay:.7s">R</span></div>
+  <div class="sub">Slice · Drop · Shave!</div></div>
+  <div class="load"><div class="cone"></div><div class="scoop" id="ldp"></div></div>
+  <div class="copy">© Simozin 2026</div>
+</div>
+
+<div id="home" class="scr"><div class="ui">
+  <div class="top"><div style="display:flex;gap:8px"><div class="pill" id="coinH"><svg viewBox="0 0 32 32"><use href="#i-coin"/></svg><span class="cv">0</span><span class="plus">+</span></div>
+  <div class="pill" id="lifeH"><svg viewBox="0 0 32 32"><use href="#i-heart"/></svg><span class="lv">5</span><small class="lt" style="font-size:12px;opacity:.7"></small></div></div>
+  <button class="gum g-ice" id="setBtn" style="width:50px;height:48px"><svg viewBox="0 0 32 32"><use href="#i-gear"/></svg></button></div>
+  <div class="wm"><div class="a">SNOW</div><div class="b">SHAVER</div></div>
+    <div class="foot">
+    <button class="pop" id="playBtn"><small id="playSub">LEVEL 1</small><span class="t">PLAY</span></button>
+    <div class="icons">
+      <button class="gum g-yel" id="dailyBtn"><svg viewBox="0 0 32 32"><use href="#i-gift"/></svg><span class="dot" id="dailyDot"></span><span class="lb">Daily</span></button>
+      <button class="gum g-red" id="flavBtn"><svg viewBox="0 0 32 32"><use href="#i-cone"/></svg><span class="dot" id="flavDot"></span><span class="lb">Flavors</span></button>
+      <button class="gum g-min" id="moreBtn"><svg viewBox="0 0 32 32"><use href="#i-more"/></svg><span class="lb">More Games</span></button>
+      <button class="gum g-pur" id="rateBtn"><svg viewBox="0 0 32 32"><use href="#i-star"/></svg><span class="lb">Rate</span></button>
+    </div>
+  </div>
+</div></div>
+
+<div id="game" class="scr"><div class="ui">
+  <div id="hud"><div class="pill" id="movesP"><svg viewBox="0 0 32 32"><use href="#i-knife"/></svg><span id="movesV">0</span></div>
+    <div class="t" id="lvT">LEVEL 1</div>
+    <button class="gum g-ice" id="pauseBtn" style="width:50px;height:48px"><svg viewBox="0 0 32 32"><use href="#i-gear"/></svg></button></div>
+  <div id="meter"><i></i></div>
+</div><div class="banner"><b>Test Ad</b> AdMob banner (preview)</div></div>
+
+<div id="callout" class="t"></div><div id="flash"></div><div id="hand">👆</div><div id="toast"></div>
+
+<div class="ov" id="setP"><div class="box"><div class="awn"></div><div class="awn-t t">SETTINGS</div><button class="x" data-close>✕</button>
+  <div class="row"><svg class="ico" viewBox="0 0 32 32"><use href="#i-snd"/></svg><span class="nm">Sound</span><button class="sw" data-k="sound"><span></span></button></div>
+  <div class="row"><svg class="ico" viewBox="0 0 32 32"><use href="#i-mus"/></svg><span class="nm">Music</span><button class="sw" data-k="music"><span></span></button></div>
+  <div class="row"><svg class="ico" viewBox="0 0 32 32"><use href="#i-vib"/></svg><span class="nm">Vibration</span><button class="sw" data-k="vibe"><span></span></button></div>
+  <div class="row"><svg class="ico" viewBox="0 0 32 32"><use href="#i-bell"/></svg><span class="nm">Reminders</span><button class="sw" data-k="notif"><span></span></button></div>
+  <div class="btns" id="pauseBtns"><button class="btn b-red sm" id="homeBtn"><span class="t">HOME</span></button><button class="btn b-yel sm" id="retryBtn"><span class="t">RETRY</span></button><button class="btn sm" data-close><span class="t">PLAY</span></button></div>
+</div></div>
+
+<div class="ov" id="winP"><div class="box"><div class="rays"></div><div class="awn"></div><div class="awn-t t">SHAVED!</div>
+  <div class="stars" id="stars"><svg viewBox="0 0 32 32"><use href="#i-star"/></svg><svg viewBox="0 0 32 32"><use href="#i-star"/></svg><svg viewBox="0 0 32 32"><use href="#i-star"/></svg></div>
+  <div class="wcone" id="wcone"><div class="c"></div><div class="s"></div><div class="nm" id="wname">Cherry</div></div>
+  <div class="coinrow"><svg viewBox="0 0 32 32"><use href="#i-coin"/></svg><span id="wcoins">+0</span></div>
+  <div class="big" id="wnew"></div>
+  <div class="btns"><button class="btn b-ice" id="x2Btn"><svg viewBox="0 0 32 32"><use href="#i-play"/></svg><span class="t">x2</span></button><button class="btn" id="nextBtn"><span class="t">NEXT</span></button></div>
+</div></div>
+
+<div class="ov" id="loseP"><div class="box"><div class="awn"></div><div class="awn-t t">MELTING!</div><button class="x" id="loseX">✕</button>
+  <div class="big">Out of slices!<br><span style="font-size:15px;opacity:.7"><b id="leftN">0</b> pieces still in the jar</span></div>
+  <div style="font-family:Lucky;font-size:58px;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill">+3 <svg viewBox="0 0 32 32" style="width:52px;height:52px;vertical-align:-6px"><use href="#i-knife"/></svg></div>
+  <div class="btns"><button class="btn b-ice" id="moreMovesAd"><svg viewBox="0 0 32 32"><use href="#i-play"/></svg><span class="t">FREE</span></button><button class="btn b-yel" id="moreMovesCoin"><svg viewBox="0 0 32 32"><use href="#i-coin"/></svg><span class="t">150</span></button></div>
+  <button class="btn b-red sm" id="loseRetry"><span class="t">GIVE UP</span><svg viewBox="0 0 32 32" style="width:24px;height:24px"><use href="#i-heartx"/></svg></button>
+</div></div>
+
+<div class="ov" id="livesP"><div class="box"><div class="awn"></div><div class="awn-t t">NO LIVES</div><button class="x" data-close>✕</button>
+  <svg viewBox="0 0 32 32" style="width:96px;height:96px" class="beat"><use href="#i-heart"/></svg>
+  <div class="big" id="lifeMsg">Next life in 20:00</div>
+  <div class="btns"><button class="btn b-ice" id="lifeAd"><svg viewBox="0 0 32 32"><use href="#i-play"/></svg><span class="t">+1</span></button><button class="btn b-yel" id="lifeCoin"><svg viewBox="0 0 32 32"><use href="#i-coin"/></svg><span class="t">300 · FULL</span></button></div>
+</div></div>
+<div class="ov" id="dailyP"><div class="box"><div class="awn"></div><div class="awn-t t">DAILY TREAT</div><button class="x" data-close>✕</button>
+  <div class="grid" id="days"></div><div class="btns"><button class="btn" id="claimBtn"><span class="t">CLAIM</span></button><button class="btn b-ice sm" id="claim2"><svg viewBox="0 0 32 32"><use href="#i-play"/></svg><span class="t">x2</span></button></div>
+</div></div>
+
+<div class="ov" id="flavP"><div class="box"><div class="awn"></div><div class="awn-t t">FLAVORS</div><button class="x" data-close>✕</button>
+  <div class="big" id="flavCount" style="font-size:16px"></div><div class="scroll"><div class="grid" id="flavs"></div></div>
+</div></div>
+
+<div class="ov" id="moreP"><div class="box"><div class="awn"></div><div class="awn-t t">MORE GAMES</div><button class="x" data-close>✕</button><div class="scroll" id="moreList" style="display:flex;flex-direction:column;gap:10px"></div></div></div>
+
+<div class="ov" id="rateP"><div class="box"><div class="awn"></div><div class="awn-t t">ENJOYING IT?</div><button class="x" data-close>✕</button>
+  <div class="big">Tap the stars to rate Snow Shaver!</div><div id="rstars"><span class="rs">★</span><span class="rs">★</span><span class="rs">★</span><span class="rs">★</span><span class="rs">★</span></div><div class="big" id="rthx" style="font-size:16px"></div>
+</div></div>
+
+<div id="adI"><i>Test Ad</i><button id="adIx">✕</button>Interstitial Ad<div style="opacity:.6;font-size:14px">AdMob test ad preview</div></div>
+<div id="adR"><i>Test Ad</i><button id="adRx">✕</button>Rewarded Ad<div id="adRt" style="font-size:40px">3</div></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-coin" viewBox="0 0 32 32"><circle cx="16" cy="17" r="12" fill="#c98a00" stroke="#4a0d2e" stroke-width="2.5"/><circle cx="16" cy="15" r="12" fill="#ffd23f" stroke="#4a0d2e" stroke-width="2.5"/><path d="M16 8l1.8 4.2 4.5.4-3.4 3 1 4.4L16 17.7 12.1 20l1-4.4-3.4-3 4.5-.4z" fill="#fff6c0" stroke="#4a0d2e" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+<symbol id="i-heart" viewBox="0 0 32 32"><path d="M16 28S3 20 3 11a6.5 6.5 0 0113-2 6.5 6.5 0 0113 2c0 9-13 17-13 17z" fill="#ff3b5c" stroke="#4a0d2e" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 9.5c1-2 3-2.5 4.5-1.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-heartx" viewBox="0 0 32 32"><path d="M16 28S3 20 3 11a6.5 6.5 0 0113-2l-3 6 5 3-2 10zm0 0s13-8 13-17a6.5 6.5 0 00-13-2" fill="#ff3b5c" stroke="#4a0d2e" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+<symbol id="i-gear" viewBox="0 0 32 32"><path d="M13.5 3h5l.8 3.6 2.4 1 3.1-2 3.5 3.5-2 3.1 1 2.4 3.7.9v5l-3.7.8-1 2.4 2 3.1-3.5 3.5-3.1-2-2.4 1-.8 3.7h-5l-.9-3.7-2.4-1-3.1 2L3.6 24.4l2-3.1-1-2.4L1 18v-5l3.6-.8 1-2.4-2-3.1L7.1 3.2l3.1 2 2.4-1z" fill="#fff" stroke="#4a0d2e" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="15.5" r="4.6" fill="#4cc9f0" stroke="#4a0d2e" stroke-width="2.2"/></symbol>
+<symbol id="i-gift" viewBox="0 0 32 32"><rect x="4" y="13" width="24" height="16" rx="3" fill="#ff3b5c" stroke="#4a0d2e" stroke-width="2.4"/><rect x="2.5" y="9" width="27" height="7" rx="2.5" fill="#ff7d93" stroke="#4a0d2e" stroke-width="2.4"/><rect x="13.5" y="9" width="5" height="20" fill="#fff" stroke="#4a0d2e" stroke-width="2.2"/><path d="M16 9c-3-6-9-6-8-2 1 3 8 2 8 2zm0 0c3-6 9-6 8-2-1 3-8 2-8 2z" fill="#fff" stroke="#4a0d2e" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+<symbol id="i-cone" viewBox="0 0 32 32"><path d="M9 16l7 14 7-14z" fill="#f2c27f" stroke="#4a0d2e" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 19l8 0M12.5 22h6" stroke="#c98a3a" stroke-width="1.6"/><path d="M6 16c-2-8 5-13 10-13s12 5 10 13z" fill="#fff" stroke="#4a0d2e" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 15c3-3 6 2 9-1s6 2 9-1" fill="none" stroke="#ff3b5c" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="8" r="2" fill="#bdf1ff"/></symbol>
+<symbol id="i-more" viewBox="0 0 32 32"><rect x="3" y="3" width="11" height="11" rx="3" fill="#ffd23f" stroke="#4a0d2e" stroke-width="2.3"/><rect x="18" y="3" width="11" height="11" rx="3" fill="#4cc9f0" stroke="#4a0d2e" stroke-width="2.3"/><rect x="3" y="18" width="11" height="11" rx="3" fill="#ff3b5c" stroke="#4a0d2e" stroke-width="2.3"/><rect x="18" y="18" width="11" height="11" rx="3" fill="#fff" stroke="#4a0d2e" stroke-width="2.3"/></symbol>
+<symbol id="i-star" viewBox="0 0 32 32"><path d="M16 2.5l4.1 8.6 9.3 1.2-6.8 6.5 1.7 9.3L16 23.6l-8.3 4.5 1.7-9.3-6.8-6.5 9.3-1.2z" fill="#ffd23f" stroke="#4a0d2e" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 12.5l3-.4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-knife" viewBox="0 0 32 32"><path d="M5 27L23 6c3-3 6 0 4 3L10 28z" fill="#e8f6ff" stroke="#4a0d2e" stroke-width="2.3" stroke-linejoin="round"/><path d="M5 27l5 1-2.5 3z" fill="#ff3b5c" stroke="#4a0d2e" stroke-width="2" stroke-linejoin="round"/><path d="M20 11l3 3" stroke="#4cc9f0" stroke-width="2.4"/></symbol>
+<symbol id="i-play" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="20" rx="5" fill="#fff" stroke="#4a0d2e" stroke-width="2.4"/><path d="M13 11l7 5-7 5z" fill="#ff3b5c" stroke="#4a0d2e" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-snd" viewBox="0 0 32 32"><path d="M4 12h6l7-6v20l-7-6H4z" fill="#4cc9f0" stroke="#4a0d2e" stroke-width="2.3" stroke-linejoin="round"/><path d="M21 11c3 3 3 7 0 10M24 8c5 5 5 11 0 16" fill="none" stroke="#4a0d2e" stroke-width="2.3" stroke-linecap="round"/></symbol>
+<symbol id="i-mus" viewBox="0 0 32 32"><path d="M12 24V7l14-3v17" fill="none" stroke="#4a0d2e" stroke-width="2.6"/><ellipse cx="8.5" cy="24" rx="4.5" ry="3.6" fill="#ff3b5c" stroke="#4a0d2e" stroke-width="2.3"/><ellipse cx="22.5" cy="21" rx="4.5" ry="3.6" fill="#ff3b5c" stroke="#4a0d2e" stroke-width="2.3"/></symbol>
+<symbol id="i-vib" viewBox="0 0 32 32"><rect x="10" y="4" width="12" height="24" rx="3" fill="#34d9a6" stroke="#4a0d2e" stroke-width="2.3"/><path d="M5 10v12M27 10v12" stroke="#4a0d2e" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-bell" viewBox="0 0 32 32"><path d="M8 22V14a8 8 0 0116 0v8l3 3H5z" fill="#ffd23f" stroke="#4a0d2e" stroke-width="2.3" stroke-linejoin="round"/><circle cx="16" cy="28" r="2.6" fill="#4a0d2e"/></symbol>
+</defs></svg>
+
+<script src="lib/matter.min.js"></script>
+<script type="module" src="game.min.js"></script>
+</body></html>

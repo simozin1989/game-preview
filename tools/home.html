@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Simozin Games: Play Free Puzzle Games Online</title>
+<meta name="claude:search" content="A free browser arcade of __N__ small puzzle and physics games by Simozin. A red capsule toy machine on a yellow page holds every game as a ball; turn the handle and it drops a random game to play. Below it is a grid of all the games.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Play __N__ free puzzle and physics games in your browser. No download. Turn the capsule machine for a surprise game, then take your favorite to Android.">
+<link rel="canonical" href="__BASE__/"><link rel="icon" href="jam-tastic-frog/icon.jpg"><meta property="og:title" content="Simozin Games: Play Free Puzzle Games Online"><meta property="og:image" content="__BASE__/jam-tastic-frog/card.jpg"><meta property="og:url" content="__BASE__/"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Bowlby;src:url(static/bowlby.woff2);font-display:swap}@font-face{font-family:Figtree;font-weight:600;src:url(static/figtree-600.woff2);font-display:swap}@font-face{font-family:Figtree;font-weight:800;src:url(static/figtree-800.woff2);font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#ffd21f;color:#2a1036;font:600 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:hidden}a{color:inherit}
+:focus-visible{outline:4px solid #1546ff;outline-offset:3px}
+#top{max-width:1160px;margin:auto;padding:18px 20px 0;display:grid;gap:6px;justify-items:center;text-align:center}
+.logo{font:400 21px/1 Bowlby,sans-serif;color:#e8232f}h1{font:400 clamp(33px,6vw,64px)/1 Bowlby,sans-serif;margin:12px 0 4px;text-wrap:balance;max-width:12em}#top p{margin:0 0 6px;max-width:30em}
+#m{position:relative;width:min(400px,92vw);aspect-ratio:400/560;touch-action:manipulation}#m canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+#turn{position:absolute;left:50%;top:75.6%;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;border:0;background:none;border-radius:50%;cursor:pointer}
+#won{position:fixed;inset:0;background:rgba(42,16,54,.62);display:none;place-items:center;padding:20px;z-index:5}#won.on{display:grid}
+#won div{background:#fff;border:6px solid #2a1036;border-radius:30px;padding:22px;width:min(380px,100%);text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}#won img{width:132px;height:132px;border-radius:30px;border:5px solid #2a1036;margin:-84px auto 10px;display:block;background:#fff}#won b{font:400 28px/1.05 Bowlby,sans-serif;display:block}#won p{margin:8px 0 16px}
+.go{display:block;background:#e8232f;color:#fff;text-decoration:none;font:400 22px/1 Bowlby,sans-serif;padding:18px;border-radius:18px;box-shadow:0 6px 0 #9d0e1c}.go:active{transform:translateY(4px);box-shadow:0 2px 0 #9d0e1c}#again{background:none;border:0;font:800 16px Figtree,sans-serif;color:#2a1036;padding:16px;cursor:pointer;text-decoration:underline}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#all{background:#e8232f;margin-top:34px;padding:40px 20px 54px}#all>*{max-width:1160px;margin-inline:auto}#all h2{font:400 clamp(27px,4.4vw,42px)/1.05 Bowlby,sans-serif;color:#fff;margin-block:0 22px}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}li a{display:flex;flex-direction:column;height:100%;background:#fff;border-radius:22px;overflow:hidden;text-decoration:none;box-shadow:0 7px 0 #9d0e1c;transition:transform .15s}li a:hover{transform:translateY(-5px)}li img{width:100%;height:auto;aspect-ratio:800/391;object-fit:cover;display:block}li b{font:400 21px/1.1 Bowlby,sans-serif;padding:14px 16px 4px}li span{padding:0 16px;flex:1;font-size:16px;line-height:1.4}li em{font-style:normal;font-weight:800;font-size:14px;padding:10px 16px 15px;color:#6b4d78}li em.on{color:#0b7a35}
+footer{padding:34px 20px 44px;text-align:center}footer a{font-weight:800}
+@media(min-width:900px){#top{grid-template-columns:1fr 440px;text-align:left;justify-items:start;align-items:center;column-gap:50px;padding-top:34px;min-height:min(92vh,700px)}#txt{align-self:center}#m{grid-column:2;grid-row:1;width:420px}h1{margin-top:22px}#top p{font-size:20px;margin-top:14px}}
+@media(max-width:480px){ul{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header id="top"><div id="txt"><div class="logo">Simozin Games</div><h1>Turn the handle. Get a game.</h1><p>__N__ free games to play right here in your browser. No download, no sign-up.</p></div>
+<div id="m"><canvas id="c" role="img" aria-label="A capsule toy machine full of games"></canvas><button id="turn" aria-label="Turn the handle for a surprise game"></button></div></header>
+<section id="all"><h2>Pick your own</h2><ul>__CARDS__</ul></section>
+<footer>All of these games are made by Simozin. <a href="https://play.google.com/store/apps/dev?id=6495529660811945720" target="_blank" rel="noopener">See our games on Google Play</a></footer>
+<div id="won" role="dialog" aria-modal="true" aria-labelledby="wn"><div><img id="wi" alt=""><b id="wn"></b><p id="wt"></p><a id="wg" class="go">PLAY NOW</a><button id="again">Turn again</button></div></div>
+<script>
+{
+  const D = __DATA__, $ = (q) => document.querySelector(q), cv = $('#c'), g = cv.getContext('2d'), W = 400, H = 560, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const CX = 200, CY = 196, RR = 170, HUE = ['#19b5fe', '#ff5c9a', '#35c46a', '#8e5bff', '#ff8a1f', '#fff'], INK = '#2a1036';
+  const B = D.map((d, i) => { const m = new Image(); m.src = d.slug + '/icon.jpg'; const a = i * 2.4, q = 24 * Math.sqrt(i); return { d, m, r: 35, x: CX + Math.cos(a) * q, y: CY - 30 + Math.sin(a) * q, vx: 0, vy: 0, a: Math.random() * 0.8 - 0.4, w: 0, c: HUE[i % 6] }; });
+  let crank = 0, spin = 0, out = null, awake = 1, last = [], shown = true;
+  const size = () => { const k = Math.min(2.5, devicePixelRatio || 1) * cv.clientWidth / W; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); awake = 1; };
+  function sim(dt) {
+    for (let n = 0; n < 4; n++) { const h = dt / 4; for (const b of B) { if (b === out?.b) continue; b.vy += 900 * h; if (spin > 0) { b.vx += (Math.sin(b.y * 0.05 + spin * 14) * 2600 - (b.x - CX) * 4) * h; b.vy -= (900 + Math.random() * 1500) * h * (b.y > CY ? 1.5 : 0); } b.x += b.vx * h; b.y += b.vy * h; }
+      for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const p = B[i], q = B[j]; if (p === out?.b || q === out?.b) continue; const x = q.x - p.x, y = q.y - p.y, L = Math.hypot(x, y) || 1, o = p.r + q.r - L; if (o > 0) { const ux = x / L, uy = y / L; p.x -= ux * o / 2; p.y -= uy * o / 2; q.x += ux * o / 2; q.y += uy * o / 2; const v = (q.vx - p.vx) * ux + (q.vy - p.vy) * uy; if (v < 0) { const k = v * 0.6; p.vx += ux * k; p.vy += uy * k; q.vx -= ux * k; q.vy -= uy * k; } } }
+      for (const b of B) { if (b === out?.b) continue; const x = b.x - CX, y = b.y - CY, L = Math.hypot(x, y), m = RR - 8 - b.r; if (L > m) { const ux = x / L, uy = y / L; b.x = CX + ux * m; b.y = CY + uy * m; const v = b.vx * ux + b.vy * uy; if (v > 0) { b.vx -= ux * v * 1.35; b.vy -= uy * v * 1.35; } b.w = (b.vx * -uy + b.vy * ux) / b.r * 0.4; } const fl = CY + 118 - b.r; if (b.y > fl) { b.y = fl; b.vy *= -0.3; b.vx *= 0.96; b.w = b.vx / b.r; } b.vx *= 0.996; b.vy *= 0.996; b.a += b.w * h; b.w *= 0.985; } }
+  }
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); }, ink = (f, w = 6) => { g.fillStyle = f; g.fill(); g.strokeStyle = INK; g.lineWidth = w; g.stroke(); };
+  function ball(b, k = 1) { g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.scale(k, k); g.beginPath(); g.arc(0, 0, b.r, 0, 7); ink(b.c, 4); g.save(); g.beginPath(); g.arc(0, 0, b.r - 5, 0, 7); g.clip(); if (b.m.complete && b.m.naturalWidth) g.drawImage(b.m, -b.r + 3, -b.r + 3, b.r * 2 - 6, b.r * 2 - 6); g.restore(); g.rotate(-b.a); g.beginPath(); g.arc(0, 0, b.r - 9, 3.6, 4.7); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 5; g.lineCap = 'round'; g.stroke(); g.restore(); }
+  function draw() {
+    g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(42,16,54,.2)'; g.beginPath(); g.ellipse(CX, 540, 170, 14, 0, 0, 7); g.fill();
+    rr(84, 508, 60, 30, 10); ink('#9d0e1c'); rr(256, 508, 60, 30, 10); ink('#9d0e1c');
+    g.beginPath(); g.arc(CX, CY, RR, 0, 7); ink('#bfeeff', 0.01); g.save(); g.beginPath(); g.arc(CX, CY, RR - 3, 0, 7); g.clip(); g.fillStyle = '#8edcf8'; g.fillRect(0, CY + 118, W, 80); for (const b of B) if (b !== out?.b) ball(b); g.restore();
+    g.beginPath(); g.arc(CX, CY, RR, 0, 7); g.strokeStyle = INK; g.lineWidth = 7; g.stroke(); g.beginPath(); g.arc(CX, CY, RR - 17, 3.5, 4.35); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 13; g.lineCap = 'round'; g.stroke(); g.beginPath(); g.arc(CX, CY, RR - 17, 4.52, 4.62); g.stroke();
+    g.beginPath(); g.moveTo(72, 318); g.lineTo(328, 318); g.lineTo(352, 500); g.quadraticCurveTo(354, 520, 334, 520); g.lineTo(66, 520); g.quadraticCurveTo(46, 520, 48, 500); g.closePath(); ink('#e8232f'); g.fillStyle = '#ff5a5f'; g.beginPath(); g.moveTo(84, 336); g.lineTo(102, 336); g.lineTo(86, 494); g.lineTo(66, 494); g.fill();
+    rr(56, 306, 288, 34, 14); ink('#fff'); rr(152, 10, 96, 28, 12); ink('#e8232f');
+    g.save(); g.translate(CX, 423); g.beginPath(); g.arc(0, 0, 47, 0, 7); ink('#fff'); g.rotate(crank); rr(-42, -13, 84, 26, 13); ink('#ffd21f'); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fillStyle = INK; g.fill(); g.restore();
+    rr(262, 462, 66, 48, 12); ink(INK); rr(72, 462, 66, 48, 12); ink('#ffd21f'); g.fillStyle = INK; g.font = '20px Bowlby,sans-serif'; g.textAlign = 'center'; g.fillText('FREE', 105, 493);
+    if (out) ball(out.b, out.k);
+  }
+  function step(dt) {
+    if (spin > 0) { spin -= dt; crank += dt * 9 * Math.min(1, spin * 2 + 0.25); if (spin <= 0 && !out) drop(); }
+    if (out) { out.t += dt; const t = out.t, b = out.b; b.x = 295; b.y = 470 + Math.min(1, t / 0.18) * 20 - Math.abs(Math.sin(Math.min(1, t / 0.5) * 6.28)) * 16 * (1 - Math.min(1, t / 0.5)); out.k = 0.62 + Math.min(0.55, Math.max(0, t - 0.5) * 1.4); b.a += dt * 3; if (t > 0.8 && !out.done) { out.done = 1; show(b); } }
+    sim(dt);
+  }
+  function drop() { const L = B.filter((b) => !last.includes(b.d.slug)), b = L[Math.floor(Math.random() * L.length)]; last.push(b.d.slug); if (last.length > 6) last.shift(); out = { b, t: 0, k: 0.62 }; }
+  function show(b) { $('#wi').src = b.d.slug + '/icon.jpg'; $('#wn').textContent = b.d.name; $('#wt').textContent = b.d.text; $('#wg').href = b.d.slug + '/index.html'; $('#won').className = 'on'; $('#wg').focus(); }
+  const back = () => { $('#won').className = ''; if (out) { const b = out.b; b.x = CX + 20; b.y = CY - 90; b.vx = b.vy = 0; out = null; } }, turn = () => { if (spin > 0 || out) return; awake = 1; if (calm) { drop(); out.t = 0.8; return; } spin = 1.15; };
+  $('#turn').onclick = turn; $('#again').onclick = () => { back(); turn(); }; $('#won').onclick = (e) => { if (e.target.id === 'won') back(); }; addEventListener('keydown', (e) => e.key === 'Escape' && back());
+  cv.onclick = (e) => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height, b = B.find((b) => Math.hypot(b.x - x, b.y - y) < b.r); if (b && b !== out?.b) show(b); };
+  if (calm) for (let i = 0; i < 240; i++) sim(1 / 60);
+  new IntersectionObserver((e) => (shown = e[0].isIntersecting)).observe(cv); addEventListener('resize', size); size(); document.fonts?.ready.then(() => (awake = 1));
+  let p = 0; const loop = (t) => { const dt = Math.min(0.033, (t - p) / 1000 || 0.016); p = t; if (shown && !document.hidden) { step(dt); draw(); } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  window.__arcade = { step, draw, turn };
+}
+</script></body></html>

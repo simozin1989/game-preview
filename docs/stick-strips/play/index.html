@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Stick Strips</title>
+<meta name="claude:search" content="A funny picture solitaire card puzzle with stickman comic strips. Drag panels to join the setup and the punchline of two-panel stickman jokes; each finished strip goes into your Comic Book. Newspaper comic look with yellow and red ink-outlined buttons and speech-bubble titles.">
+<style>
+@font-face{font-family:Bangers;src:url(assets/bangers.woff2) format('woff2');font-display:block}
+@font-face{font-family:Hand;src:url(assets/hand.woff2) format('woff2');font-display:block}
+:root{--z:1;--ink:#1b1b1f;--yel:#ffd23d;--red:#ff4d4d;--blu:#3d8bff;--paper:#fffaf0;--adh:60px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#2b3a67;font-family:Hand,'Comic Sans MS',sans-serif;color:var(--ink);touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;zoom:var(--z);width:calc(100vw / var(--z));height:calc(100vh / var(--z));pointer-events:none}
+#ui>*{pointer-events:auto}
+.scr{position:absolute;inset:0;display:none}.scr.on{display:block}
+#game.scr{pointer-events:none}#game>*{pointer-events:auto}
+#splash:not(.on){display:none!important}
+button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer;white-space:nowrap}
+/* ---------- comic-panel kit: flat ink outline + hard offset shadow, halftone shine ---------- */
+.k{position:relative;border:3.5px solid var(--ink);border-radius:10px;box-shadow:5px 5px 0 var(--ink);transition:transform .07s,box-shadow .07s}
+.k::after{content:'';position:absolute;inset:0;border-radius:7px;background:radial-gradient(rgba(255,255,255,.55) 1.2px,transparent 1.6px) 0 0/7px 7px;-webkit-mask:linear-gradient(160deg,#000 0,transparent 45%);mask:linear-gradient(160deg,#000 0,transparent 45%);pointer-events:none}
+.k:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.yel{background:var(--yel)}.red{background:var(--red);color:#fff}.blu{background:var(--blu);color:#fff}.wht{background:#fff}
+.bang{font-family:Bangers;letter-spacing:.04em}
+.out{-webkit-text-stroke:1.6px var(--ink);paint-order:stroke fill;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.adoff{filter:grayscale(1);opacity:.55;pointer-events:none}
+.ad::before{content:'▶';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--yel);font-size:10px;margin-right:7px;vertical-align:2px;-webkit-text-stroke:0;text-shadow:none}
+/* ---------- splash ---------- */
+#splash{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--yel) radial-gradient(rgba(255,77,77,.35) 2px,transparent 2.6px) 0 0/12px 12px;transition:opacity .5s}
+#splash.out{opacity:0}
+.word{font-family:Bangers;font-size:66px;line-height:.86;text-align:center;letter-spacing:.03em;color:#fff;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink);transform:rotate(-4deg)}
+.word b{display:block;font-weight:400;color:var(--red)}
+.word i{display:inline-block;font-style:normal;animation:bob 1.2s ease-in-out infinite}
+.word i:nth-child(2n){animation-delay:.2s}.word i:nth-child(3n){animation-delay:.4s}
+@keyframes bob{50%{transform:translateY(-5px) rotate(3deg)}}
+#splash .sub{margin-top:16px;font-size:20px;background:#fff;border:3px solid var(--ink);padding:4px 14px;border-radius:20px;box-shadow:3px 3px 0 var(--ink)}
+.scrib{margin-top:30px;width:120px;height:16px}
+.scrib path{stroke:var(--ink);stroke-width:4;fill:none;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:scrib 1.6s ease-in-out infinite}
+@keyframes scrib{60%{stroke-dashoffset:0}100%{stroke-dashoffset:-200}}
+#splash .copy{position:absolute;bottom:26px;font-size:16px}
+/* ---------- home: today's strip pinned in the middle, bottom tab bar ---------- */
+#home .wm{position:absolute;left:0;right:0;top:calc(6vh / var(--z));display:flex;justify-content:center}
+#home .wm .word{font-size:58px}
+#stripWrap{position:absolute;left:50%;top:calc(30vh / var(--z));transform:translateX(-50%) rotate(2deg);width:300px;padding:10px 10px 8px;background:#fff;border:3.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+#stripWrap canvas{width:100%;display:block}
+#stripWrap::before{content:'';position:absolute;left:50%;top:-14px;width:70px;height:24px;margin-left:-35px;background:rgba(255,210,61,.85);transform:rotate(-4deg);border:2px solid rgba(0,0,0,.15)}
+#stripWrap .cap{font-size:17px;text-align:center;margin-top:5px}
+#playWrap{position:absolute;left:50%;bottom:calc(var(--adh) + 128px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+#playBtn{width:220px;height:80px;font-size:46px;transform:rotate(-2deg)}
+#playBtn:active{transform:rotate(-2deg) translate(4px,4px)}
+#nextObj{font-size:18px;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.tabs{position:absolute;left:50%;bottom:calc(var(--adh) + 30px);transform:translateX(-50%);display:flex;gap:12px}
+.tabs button{width:66px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:15px Bangers;letter-spacing:.05em}
+.tabs svg{width:34px;height:34px}
+.dot{position:absolute;right:-7px;top:-7px;width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid var(--ink);display:none;z-index:2}.dot.on{display:block}
+.pill{position:absolute;top:calc(14px + env(safe-area-inset-top));right:12px;display:flex;align-items:center;gap:6px;height:38px;padding:0 6px 0 4px;border-radius:20px;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:20px Bangers;z-index:3}
+.pill svg{width:28px;height:28px}.pill .plus{width:24px;height:24px;border-radius:50%;background:#2fc46a;color:#fff;display:grid;place-items:center;border:2px solid var(--ink);font-size:17px;line-height:1}
+/* ---------- game HUD ---------- */
+#hud{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top));height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none}
+#hud>*{pointer-events:auto}
+#gearBtn,#atlasBtn{width:52px;height:52px;display:grid;place-items:center}
+#gearBtn svg,#atlasBtn svg{width:30px;height:30px}
+#lvPill{min-width:150px;height:50px;padding:0 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transform:rotate(-1.5deg)}
+#lvTxt{font:24px Bangers;letter-spacing:.05em}
+#lvPill small{font-size:14px;margin-top:1px}
+#atlasCnt{position:absolute;right:-10px;bottom:-10px;min-width:30px;height:24px;padding:0 5px;border-radius:12px;background:#fff;color:#1b1b1f;border:2.5px solid var(--ink);font:14px/19px Bangers;text-align:center}
+#boost{position:absolute;left:0;right:0;bottom:calc(var(--adh) + 22px);display:flex;justify-content:center;gap:20px}
+#boost .b{width:72px;height:72px;display:grid;place-items:center}
+#boost .well{width:54px;height:54px;border-radius:8px;background:#fff;border:2.5px solid var(--ink);display:grid;place-items:center}
+#boost img{width:50px;height:50px}
+#boost .cnt{position:absolute;right:-11px;top:-11px;min-width:28px;height:28px;padding:0 5px;border-radius:14px;background:var(--red);color:#fff;border:2.5px solid var(--ink);font:17px/23px Bangers;text-align:center;z-index:2}
+#boost .cnt.add{background:#2fc46a;font-size:20px}
+#call{position:absolute;left:0;right:0;top:38%;text-align:center;font:58px Bangers;letter-spacing:.04em;color:var(--yel);-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--ink);opacity:0;pointer-events:none}
+#call.go{animation:call 1s ease-out}
+@keyframes call{0%{opacity:0;transform:scale(.3) rotate(-20deg)}18%{opacity:1;transform:scale(1.2) rotate(-6deg)}30%{transform:scale(1) rotate(-4deg)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px) rotate(-4deg)}}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 120px 30px rgba(255,210,61,.6)}#flash.on{opacity:1}
+.banner{position:absolute;left:0;right:0;bottom:0;height:60px;display:none;align-items:center;justify-content:center;gap:8px;background:#e9edf1;color:#333;font:700 13px system-ui;border-top:1px solid #bbb}
+.banner b{background:#ffcf3f;padding:2px 6px;border-radius:4px}
+#game.on~.banner,#home.on~.banner{display:flex}html.native .banner{display:none!important}
+#toast{position:absolute;left:50%;top:20%;transform:translate(-50%,-10px);padding:8px 18px;border-radius:20px;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:19px;opacity:0;transition:.25s;pointer-events:none;z-index:70;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---------- popups: comic panels with a speech-bubble title ---------- */
+.ov{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(20,22,40,.65)}.ov.on{display:flex}
+.box{position:relative;width:320px;max-width:92%;padding:46px 20px 22px;text-align:center;background:var(--paper);border:4px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink);animation:pop .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6) rotate(-6deg);opacity:0}100%{transform:scale(1);opacity:1}}
+.tab{position:absolute;left:50%;top:-30px;transform:translateX(-50%) rotate(-3deg);padding:8px 22px 6px;font:30px Bangers;letter-spacing:.05em;white-space:nowrap;background:#fff;border:3.5px solid var(--ink);border-radius:30px;box-shadow:4px 4px 0 var(--ink)}
+.tab::after{content:'';position:absolute;left:30px;bottom:-15px;width:18px;height:16px;background:#fff;border-right:3.5px solid var(--ink);border-bottom:3.5px solid var(--ink);transform:skewX(35deg);clip-path:polygon(0 0,100% 0,100% 100%)}
+.tab.yel,.tab.yel::after{background:var(--yel)}
+.box p{font-size:19px;line-height:1.25;margin:4px 0 14px;white-space:normal}
+.x{position:absolute;right:-16px;top:-16px;width:44px;height:44px;background:var(--red);color:#fff;font:22px Bangers;display:grid;place-items:center;z-index:3;clip-path:polygon(50% 0,61% 22%,85% 12%,78% 38%,100% 50%,78% 62%,85% 88%,61% 78%,50% 100%,39% 78%,15% 88%,22% 62%,0 50%,22% 38%,15% 12%,39% 22%);border:0}
+.row{display:flex;gap:14px;justify-content:center;margin-top:10px}
+.row button{height:56px;padding:0 18px;font-size:26px;min-width:116px}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:10px 6px;font-size:22px;border-bottom:2px dashed rgba(0,0,0,.15)}
+.sw{width:62px;height:32px;border-radius:16px;background:#ddd;border:3px solid var(--ink);position:relative;cursor:pointer;transition:.2s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid var(--ink);transition:.2s}
+.sw.on{background:#2fc46a}.sw.on::after{left:31px}
+.starsW{display:flex;justify-content:center;gap:6px;margin:4px 0 6px}
+.starsW svg{width:60px;height:60px;transform:scale(0)}.starsW svg.in{animation:starIn .45s cubic-bezier(.2,1.8,.4,1) forwards}
+.starsW svg:nth-child(2){margin-top:-16px}
+@keyframes starIn{to{transform:scale(1) rotate(-8deg)}}
+.rays{position:absolute;left:50%;top:40%;width:560px;height:560px;margin:-280px 0 0 -280px;background:repeating-conic-gradient(rgba(255,210,61,.35) 0 10deg,transparent 10deg 20deg);border-radius:50%;animation:spin 16s linear infinite;z-index:-1;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rew{display:flex;align-items:center;justify-content:center;gap:8px;font:34px Bangers;margin:6px 0}
+.rew svg{width:34px;height:34px}
+#winPics{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+#winPics canvas{width:64px;height:38px;border:2px solid var(--ink)}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}
+.day{height:70px;background:#fff;border:2.5px solid var(--ink);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:13px Bangers;letter-spacing:.06em}
+.day b{font:15px Hand;margin-top:4px}
+.day.big{grid-column:span 2}.day.done{opacity:.35}.day.today{background:var(--yel);box-shadow:3px 3px 0 var(--ink)}
+.atlas{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0;max-height:56vh;overflow:auto;padding:4px}
+.atlas div{background:#fff;border:2.5px solid var(--ink);padding:4px;font-size:16px;box-shadow:3px 3px 0 var(--ink)}
+.atlas canvas{width:100%;display:block;margin-bottom:2px}
+.atlas .lock canvas{filter:grayscale(1) blur(3px);opacity:.5}
+.games{display:flex;flex-direction:column;gap:9px;max-height:56vh;overflow:auto}
+.game{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:2.5px solid var(--ink);border-radius:6px;padding:8px}
+.game .ic{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font:26px Bangers;color:#fff;border:2.5px solid var(--ink);flex:none}
+.game div b{display:block;font-size:17px}.game div span{font-size:14px;white-space:normal;opacity:.8}
+.game button{margin-left:auto;height:40px;padding:0 14px;font-size:20px}
+.stars{display:flex;justify-content:center;gap:6px;margin:6px 0 10px}.stars svg{width:44px;height:44px;cursor:pointer}
+.adov{position:fixed;inset:0;z-index:80;background:#111;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font:18px system-ui}
+.adov.on{display:flex}.adov .tag{background:#ffcf3f;color:#222;padding:2px 8px;border-radius:5px;font-weight:900}
+.adov .close{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:900;cursor:pointer}
+#finger{position:fixed;left:-10px;top:-8px;width:56px;height:66px;z-index:30;pointer-events:none;display:none;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
+.bookbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px}.bookbar button{width:44px;height:40px;font-size:20px}.bookbar b{font-size:22px;letter-spacing:.04em;white-space:nowrap}
+</style>
+</head><body>
+<canvas id="c"></canvas>
+<div id="flash"></div>
+<div id="ui">
+  <div id="splash" class="scr on">
+    <div class="word"><i>S</i><i>T</i><i>I</i><i>C</i><i>K</i><b><i>S</i><i>T</i><i>R</i><i>I</i><i>P</i><i>S</i></b></div>
+    <div class="sub">match the joke, finish the comic!</div>
+    <svg class="scrib" viewBox="0 0 120 16"><path d="M4 10c10-8 14 8 24 0s14 8 24 0 14 8 24 0 14 8 24 0 10 6 16 0"/></svg>
+    <div class="copy">© Simozin 2026</div>
+  </div>
+
+  <div class="scr" id="home">
+    <div class="pill" id="coinH"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffd23d" stroke="#1b1b1f" stroke-width="3"/><path d="M20 10l2.6 6 6.4.5-4.9 4.2 1.5 6.3L20 23.6 14.4 27l1.5-6.3-4.9-4.2 6.4-.5z" fill="#fff6c8" stroke="#1b1b1f" stroke-width="1.5"/></svg><span class="coins">0</span><span class="plus">+</span></div>
+    <div class="wm"><div class="word">STICK<b>STRIPS</b></div></div>
+    <div id="stripWrap"><canvas id="homeStrip" width="640" height="384"></canvas><div class="cap" id="stripCap">Today's strip</div></div>
+    <div id="playWrap"><button class="k yel bang" id="playBtn">PLAY!</button><div id="nextObj">Level 1</div></div>
+    <div class="tabs">
+      <button class="k wht" id="dailyBtn"><svg viewBox="0 0 40 40"><rect x="7" y="16" width="26" height="18" rx="2" fill="#ff4d4d" stroke="#1b1b1f" stroke-width="3"/><rect x="5" y="11" width="30" height="7" rx="2" fill="#ff8080" stroke="#1b1b1f" stroke-width="3"/><path d="M20 11v23" stroke="#ffd23d" stroke-width="5"/><path d="M20 11c-4-8-12-6-9-1 2 2 9 1 9 1zm0 0c4-8 12-6 9-1-2 2-9 1-9 1z" fill="#ffd23d" stroke="#1b1b1f" stroke-width="2.5"/></svg>GIFT<span class="dot" id="dailyDot"></span></button>
+      <button class="k wht" id="atlasHome"><svg viewBox="0 0 40 40"><rect x="8" y="5" width="24" height="30" rx="2" fill="#3d8bff" stroke="#1b1b1f" stroke-width="3"/><rect x="12" y="9" width="16" height="10" fill="#fff" stroke="#1b1b1f" stroke-width="2"/><path d="M14 24h12M14 29h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M28 3l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5z" fill="#ffd23d" stroke="#1b1b1f" stroke-width="1.6"/></svg>COMICS<span class="dot" id="atlasDot"></span></button>
+      <button class="k wht" id="moreBtn"><svg viewBox="0 0 40 40"><rect x="5" y="12" width="30" height="20" rx="9" fill="#2fc46a" stroke="#1b1b1f" stroke-width="3"/><path d="M12 19v6M9 22h6" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="20" r="2.4" fill="#ffd23d" stroke="#1b1b1f" stroke-width="1.6"/><circle cx="30" cy="25" r="2.4" fill="#ff4d4d" stroke="#1b1b1f" stroke-width="1.6"/></svg>GAMES</button>
+      <button class="k wht" id="setBtn"><svg viewBox="0 0 40 40"><path d="M20 4l3 5 6-1 1 6 5 3-3 5 3 5-5 3-1 6-6-1-3 5-3-5-6 1-1-6-5-3 3-5-3-5 5-3 1-6 6 1z" fill="#ffd23d" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="20" r="6" fill="#fff" stroke="#1b1b1f" stroke-width="3"/></svg>SETUP</button>
+    </div>
+  </div>
+
+  <div class="scr" id="game">
+    <div id="hud">
+      <button class="k wht" id="gearBtn"><svg viewBox="0 0 40 40"><path d="M20 4l3 5 6-1 1 6 5 3-3 5 3 5-5 3-1 6-6-1-3 5-3-5-6 1-1-6-5-3 3-5-3-5 5-3 1-6 6 1z" fill="#ffd23d" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="20" r="6" fill="#fff" stroke="#1b1b1f" stroke-width="3"/></svg></button>
+      <div class="k yel" id="lvPill"><span id="lvTxt">LEVEL 1</span><small id="movesTxt">0 moves</small></div>
+      <button class="k blu" id="atlasBtn"><svg viewBox="0 0 40 40"><rect x="8" y="5" width="24" height="30" rx="2" fill="#fff" stroke="#1b1b1f" stroke-width="3"/><rect x="12" y="9" width="16" height="10" fill="#ffd23d" stroke="#1b1b1f" stroke-width="2"/><path d="M14 24h12M14 29h8" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/></svg><span id="atlasCnt">0/0</span></button>
+    </div>
+    <div id="boost">
+      <button class="k yel b" id="hintBtn"><span class="well"><img id="hintImg" alt=""></span><span class="cnt" id="hintCnt">3</span></button>
+      <button class="k yel b" id="shufBtn"><span class="well"><img id="shufImg" alt=""></span><span class="cnt" id="shufCnt">2</span></button>
+      <button class="k yel b" id="pullBtn"><span class="well"><img id="pullImg" alt=""></span><span class="cnt" id="pullCnt">2</span></button>
+    </div>
+    <div id="call"></div>
+  </div>
+
+  <div class="banner" id="banner"><b>Test Ad</b> AdMob banner (preview)</div>
+  <div id="toast"></div>
+
+  <div class="ov" id="setP"><div class="box"><span class="tab">SETTINGS</span><button class="x" data-close>✕</button>
+    <div class="tog">Sound<div class="sw" data-k="sound"></div></div>
+    <div class="tog">Music<div class="sw" data-k="music"></div></div>
+    <div class="tog">Vibration<div class="sw" data-k="vibe"></div></div>
+    <div class="tog">Reminders<div class="sw" data-k="notif"></div></div>
+    <button class="k wht bang" id="howBtn" style="height:46px;margin-top:12px;font-size:22px;padding:0 18px">HOW TO PLAY</button>
+    <div class="row" id="setRow"><button class="k wht bang" id="homeBtn2">HOME</button><button class="k yel bang" id="resume">PLAY</button></div>
+  </div></div>
+
+  <div class="ov" id="winP"><div class="box"><div class="rays"></div><span class="tab yel">HA HA! DONE!</span>
+    <div class="starsW" id="winStars"></div>
+    <div id="winPics"></div>
+    <p id="winTxt">Every strip is in your Comic Book!</p>
+    <div class="rew"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffd23d" stroke="#1b1b1f" stroke-width="3"/><path d="M20 10l2.6 6 6.4.5-4.9 4.2 1.5 6.3L20 23.6 14.4 27l1.5-6.3-4.9-4.2 6.4-.5z" fill="#fff6c8" stroke="#1b1b1f" stroke-width="1.5"/></svg><span id="winCoins">+20</span></div>
+    <div class="row"><button class="k wht bang ad" id="x2Btn">x2</button><button class="k yel bang" id="nextBtn">NEXT!</button></div>
+  </div></div>
+
+  <div class="ov" id="dailyP"><div class="box"><span class="tab yel">DAILY GIFT</span><button class="x" data-close>✕</button>
+    <div class="days" id="days"></div>
+    <div class="row"><button class="k wht bang ad" id="claim2">x2</button><button class="k yel bang" id="claimBtn">CLAIM</button></div>
+  </div></div>
+
+  <div class="ov" id="atlasP"><div class="box"><span class="tab">COMIC BOOK</span><button class="x" data-close>✕</button>
+    <div class="bookbar"><button class="k yel bang" id="bookPrev">◀</button><b id="bookName" class="bang">1. The Classics</b><button class="k yel bang" id="bookNext">▶</button></div><p id="atlasTxt">Finish strips to collect them.</p><div class="atlas" id="atlasGrid"></div>
+  </div></div>
+
+  <div class="ov" id="howP"><div class="box"><span class="tab yel">HOW TO PLAY</span><span id="howStep" style="position:absolute;right:14px;top:12px;font:20px Bangers">1/3</span>
+    <canvas id="howCv" width="320" height="210" style="width:100%;background:#fff;border:3px solid #1b1b1f;margin-top:4px"></canvas>
+    <p id="howTxt" style="margin-top:10px"></p><div class="row"><button class="k yel bang" id="howNext">NEXT</button></div></div></div>
+  <div class="ov" id="moreP"><div class="box"><span class="tab">MORE GAMES</span><button class="x" data-close>✕</button><div class="games" id="games"></div></div></div>
+
+  <div class="ov" id="rateP"><div class="box"><span class="tab yel">ENJOYING IT?</span><button class="x" data-close>✕</button>
+    <p>Tap a star to rate Stick Strips</p><div class="stars" id="stars"></div></div></div>
+
+  <div class="ov" id="boostP"><div class="box"><span class="tab yel" id="boostT">MAGNIFIER</span><button class="x" data-close>✕</button>
+    <p id="boostTxt">Get more</p>
+    <div class="row"><button class="k wht bang ad" id="boostAd">+1</button><button class="k yel bang" id="boostCoin">+3 · 120</button></div>
+  </div></div>
+</div>
+<div id="finger"><svg viewBox="0 0 60 70"><path d="M22 6c4 0 6 3 6 7v20l3-1c3-1 6 0 7 3l1 1c3-1 6 1 7 4 3 0 6 2 6 6v10c0 9-7 14-16 14h-4c-7 0-11-4-15-10L7 45c-2-3-1-6 2-7 2-1 5 0 7 2l1 2V13c0-4 2-7 5-7z" fill="#fff" stroke="#1b1b1f" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<div class="adov" id="adI"><span class="tag">Test Ad</span>Interstitial (preview)<div class="close" id="adIx">✕</div></div>
+<div class="adov" id="adR"><span class="tag">Test Ad</span>Rewarded video (preview)<b id="adRt">3</b><div class="close" id="adRx">✕</div></div>
+<script type="module" src="game.min.js"></script>
+</body></html>
